@@ -52,7 +52,7 @@ Press **Remove**. Only that guide goes away. Your other pages stay.
 # Mods & Config
 
 ## What is it?
-Mods are extra things people make for DCS, like new planes or paint jobs. Here you can turn them on and off like a light switch.
+Mods are extra things people make for DCS, like new planes or paint jobs. Here you can turn them on and off like a light switch. You can also save your DCS controls here.
 
 ## How do I add a mod?
 1. **Close DCS.**
@@ -66,25 +66,27 @@ They are listed under **Already in DCS**. They keep working. Press **Manage** if
 Switch the mod **off**. Flight Tools takes out only the files that mod added, and puts the old ones back.
 If it says **Re-apply**, a DCS update put the old file back. Press it once.
 
-## Back up my setup
-Saves your DCS controls for every aircraft (modifiers too), your DCS options, views, kneeboards and your logbook into **one file**.
-1. Press **Back up my setup**.
-2. Save the file somewhere safe, like a USB stick or cloud drive. If you save it on the Windows drive, a Windows reinstall wipes it.
+## How do I save my controls?
+Your controls are all the buttons and sticks you set up in DCS. Save them, and you'll never have to do that again!
+1. **Close DCS.**
+2. At the top right of this tab, press **Back up my setup**.
+3. Save the file somewhere safe, like a **USB stick**. If you reinstall Windows, files on your C: drive can get erased.
 
-## Restore my setup
-For a new computer or after reinstalling Windows.
-1. Install DCS and Flight Tools, and **plug in all your sticks**.
-2. **Close DCS.**
-3. Press **Restore my setup** and pick your backup file.
-4. Start DCS and check your controls.
+It also saves your DCS options, views, kneeboards and your logbook.
 
-New computers give your sticks new IDs. Restore spots each stick and moves its buttons over by itself.
+## How do I get my controls back?
+Do this on a new computer, or after you reinstall Windows.
+1. Install DCS and Flight Tools.
+2. Plug in **all** your sticks, throttles and pedals.
+3. **Close DCS.**
+4. Press **Restore my setup** and pick your saved file.
+5. Start DCS and check your controls.
 
-## My stick says "not found"
-It was unplugged. Plug it in and press **Restore my setup** again.
+## It says a controller was not found!
+Plug it in, close DCS, and press **Restore my setup** again. It has to be the **same kind** of stick you had before.
 
-## I want my old controls back
-Before restoring, Flight Tools copies what you had into a folder named **FlightTools-before-restore** in Saved Games\DCS. Copy it back to undo.
+## Can it break my controls?
+Your old controls are kept first, in a folder called **FlightTools-before-restore**. Keep your backup file until you've checked everything in DCS. Only restore files **you** made.
 
 # Performance
 

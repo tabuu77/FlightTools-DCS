@@ -19,8 +19,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: 'true'
   DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
-  # 0.3.x: this public repo restarted the run counter; 0.2.x came from the old private repo.
-  VERSION: 0.3.${{ github.run_number }}
+  # 0.4.x: the repo was recreated, so the run counter restarted (0.3.x and 0.2.x came before).
+  VERSION: 0.4.${{ github.run_number }}
 
 jobs:
   windows:

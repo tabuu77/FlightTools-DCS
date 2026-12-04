@@ -1,0 +1,171 @@
+name: Release
+
+# Every merge to main that changes the app builds both installers on GitHub's Windows machine, uploads them over SSH
+# to the server's incoming folder, then a Linux job signs latest.json and publishes it to the beta lane.
+# Same scheme as Open Hangar. Pull requests are never built here, so they never see a secret.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'dcs/**', 'kneeboards/**', 'installer/**', 'SECURITY.md', 'tools/build-installer.ps1', 'deploy/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  # 0.3.x: this public repo restarted the run counter; 0.2.x came from the old private repo.
+  VERSION: 0.3.${{ github.run_number }}
+
+jobs:
+  windows:
+    name: Build the installers
+    runs-on: windows-latest
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    outputs:
+      manifest_sha256: ${{ steps.build.outputs.manifest_sha256 }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Inno Setup (pinned)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup install failed" }
+          }
+
+      - name: Build the full installer, the small update and latest.json
+        id: build
+        shell: pwsh
+        run: |
+          ./tools/build-installer.ps1 -SetVersion $env:VERSION -Online
+          # The publish job signs only this exact latest.json, so a changed copy on the server is never signed.
+          $sha = (Get-FileHash installer/Output/latest.json -Algorithm SHA256).Hash.ToLower()
+          "manifest_sha256=$sha" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Set up SSH (pinned host key, no trust-on-first-use)
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          # Git Bash on Windows: chmod can't change NTFS permissions, so the key is locked down with icacls instead.
+          mkdir -p ~/.ssh
+          # Secrets pasted on Windows can carry CR line endings, which ssh rejects as "invalid format".
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key || true
+          icacls "$(cygpath -w ~/.ssh/deploy_key)" /inheritance:r /grant:r "$USERNAME:F" > /dev/null
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null || { echo "::error::SSH_PRIVATE_KEY is not a readable private key (paste the whole key, BEGIN to END lines)."; exit 1; }
+
+      - name: Upload to the server (unsigned until the publish job signs the list)
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+          cat installer/Output/latest.json
+          ssh $OPTS -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'mkdir -p ~/dcsflighttools_updates/incoming && rm -f ~/dcsflighttools_updates/incoming/*'
+          scp $OPTS -P "$SSH_PORT" installer/Output/FlightTools-Setup-$VERSION.exe installer/Output/FlightTools-Update-$VERSION.exe \
+              installer/Output/latest.json "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/incoming/"
+
+      - name: Remove keys
+        if: always()
+        shell: bash
+        run: rm -f ~/.ssh/deploy_key
+
+  publish:
+    name: Sign and publish (beta lane)
+    runs-on: ubuntu-latest
+    needs: windows
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up SSH (pinned host key, no trust-on-first-use)
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # Secrets pasted on Windows can carry CR line endings, which ssh rejects as "invalid format".
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null || { echo "::error::SSH_PRIVATE_KEY is not a readable private key (paste the whole key, BEGIN to END lines)."; exit 1; }
+
+      - name: Fetch latest.json from the server's incoming folder
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+          mkdir -p out
+          scp $OPTS -P "$SSH_PORT" "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/incoming/latest.json" out/
+          # Sign only the exact file this run built (its SHA-256 came from the Windows job, not from the server).
+          echo "${{ needs.windows.outputs.manifest_sha256 }}  out/latest.json" | sha256sum -c -
+          jq -e --arg v "$VERSION" '.product == "FlightTools" and .version == $v' out/latest.json
+
+      - name: Sign latest.json (key must match one built into the app)
+        id: sign
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo "::warning::UPDATE_SIGNING_KEY is not set, so this build is not published as an update."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          umask 077
+          printf '%s\n' "$UPDATE_SIGNING_KEY" | tr -d '\r' > "$RUNNER_TEMP/update-key.pem"
+          openssl pkey -in "$RUNNER_TEMP/update-key.pem" -pubout -outform DER | base64 -w0 > "$RUNNER_TEMP/pub.b64"
+          if ! tr -d ' \r' < app/FlightTools/Assets/update-signing.pub | grep -v '^#' | grep -Fxq "$(cat "$RUNNER_TEMP/pub.b64")"; then
+            echo "::error::The signing key does not match a public key built into the app. Not publishing."
+            exit 1
+          fi
+          openssl dgst -sha256 -sign "$RUNNER_TEMP/update-key.pem" -out out/latest.json.sig out/latest.json
+          openssl pkey -in "$RUNNER_TEMP/update-key.pem" -pubout > "$RUNNER_TEMP/pub.pem"
+          openssl dgst -sha256 -verify "$RUNNER_TEMP/pub.pem" -signature out/latest.json.sig out/latest.json
+          rm -f "$RUNNER_TEMP/update-key.pem"
+
+      - name: Upload the signature and publish to the beta lane
+        if: steps.sign.outputs.skip != 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+          scp $OPTS -P "$SSH_PORT" out/latest.json.sig "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/incoming/"
+          scp $OPTS -P "$SSH_PORT" deploy/publish-update.sh deploy/updates.htaccess "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/"
+          scp -r $OPTS -P "$SSH_PORT" deploy/download-page "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/"
+          scp -r $OPTS -P "$SSH_PORT" deploy/feedback "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/"
+          ssh $OPTS -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'bash ~/dcsflighttools_updates/publish-update.sh publish'
+          # Serve the lanes from the downloads site (safe to repeat; skipped until that site exists in hPanel).
+          ssh $OPTS -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" '[ -d ~/domains/downloads.openhangar.net/public_html ] && bash ~/dcsflighttools_updates/publish-update.sh link ~/domains/downloads.openhangar.net/public_html || echo "::warning::downloads.openhangar.net site not found; updates are published but not served yet."'
+
+      - name: Remove keys
+        if: always()
+        run: rm -f ~/.ssh/deploy_key "$RUNNER_TEMP/update-key.pem"

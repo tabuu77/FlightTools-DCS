@@ -1,0 +1,155 @@
+<UserControl x:Class="FlightTools.Views.WaypointsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Styles and brushes come from the main window's resources. -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="380"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: the point list and the actions -->
+        <Border Grid.Column="0" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="16"
+                Effect="{DynamicResource Glow}" TextElement.Foreground="#000000">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Waypoints: CH-47F, C-130J, OH-58D, AH-64D, F/A-18C, F-15E, A-10C/C II and F-16C" FontSize="20" FontWeight="SemiBold"/>
+                    <TextBlock TextWrapping="Wrap" FontSize="14" Margin="0,6,0,2"
+                               Text="1. In the cockpit, open the F10 map, put the white dot on a spot and press Mark. Repeat for each point."/>
+                    <TextBlock TextWrapping="Wrap" FontSize="14" Margin="0,0,0,2"
+                               Text="2. Press Make route (or Route on the in-game bar). Keep your hands off the keypad until it says Done."/>
+                    <TextBlock TextWrapping="Wrap" FontSize="14" Margin="0,0,0,6"
+                               Text="3. Names are optional: type one in the list below. Everything also works from the in-game bar, so you never have to leave VR."/>
+                    <TextBlock TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold" Foreground="#7A1010" Margin="0,0,0,8"
+                               Text="Heads up: Route overwrites your existing waypoints, starting from the first one (except in the A-10s, which add new ones). Want your home field in the route? Mark it first."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <TextBlock Text="Aircraft notes:" FontSize="13" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="HelpAircraft" MinWidth="160" SelectionChanged="HelpAircraft_Changed"
+                                  ToolTip="Pick an aircraft to see what Route does in it and what to set up first."/>
+                    </StackPanel>
+                    <ItemsControl x:Name="HelpNotes" Margin="8,0,0,10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding StringFormat='•  {0}'}" FontSize="13" TextWrapping="Wrap" Margin="0,1"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="DCS folder:" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="DcsFolder" MinWidth="160" SelectionChanged="DcsFolder_Changed"
+                                  ToolTip="Which DCS Saved Games folder to use (DCS, or DCS.openbeta on older installs)."/>
+                    </StackPanel>
+                    <DockPanel x:Name="SetupWarning" Margin="0,0,0,10" Visibility="Collapsed">
+                        <Button DockPanel.Dock="Right" Style="{DynamicResource PresetButton}" Content="Install DCS scripts" Click="InstallScripts_Click" Margin="10,0,0,0"
+                                ToolTip="Puts the Flight Tools scripts (logbook, FPS and waypoints) into this DCS Saved Games folder, or brings them up to date. Close DCS first."/>
+                        <TextBlock TextWrapping="Wrap" FontSize="12" FontWeight="SemiBold" Foreground="#7A1010" VerticalAlignment="Center"
+                                   Text="The Flight Tools scripts in this DCS folder are missing or out of date, so DCS can't type waypoints yet. Close DCS and press Install DCS scripts."/>
+                    </DockPanel>
+                    <WrapPanel Margin="0,0,0,4">
+                        <Button Style="{DynamicResource PresetButton}" Content="Mark" Click="Grab_Click"
+                                ToolTip="Add the spot in the middle of the F10 map as a new point. DCS must be running with you in the cockpit."/>
+                        <Button Style="{DynamicResource PresetButton}" Content="Undo" Click="Undo_Click" ToolTip="Remove the last point in the list."/>
+                        <Button Style="{DynamicResource PresetButton}" Content="Clear" Click="Clear_Click" ToolTip="Remove all points from the list."/>
+                        <Button Style="{DynamicResource PresetButton}" Content="Make route" Click="Route_Click"
+                                ToolTip="Chinook: erase the flight plan and enter your points as the new one. A-10C/C II: add your points as new waypoints. F-16C: write them over steerpoints 1 to 25. Asks first."/>
+                        <Button Style="{DynamicResource PresetButton}" Content="Stop" Click="Stop_Click" ToolTip="Stop typing into the CDU right away."/>
+                    </WrapPanel>
+                </StackPanel>
+
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Right" Style="{DynamicResource PresetButton}" Content="Save changes" Click="Save_Click" Margin="6,0,0,0"
+                            ToolTip="Save names and elevations you changed in the list. DCS uses the saved list the next time you press Make route."/>
+                    <TextBlock x:Name="Status" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <DataGrid x:Name="PointGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True" CanUserSortColumns="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" SelectionMode="Single"
+                          Background="Transparent" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                          CellEditEnding="PointGrid_CellEditEnding" PreviewKeyDown="PointGrid_PreviewKeyDown"
+                          ToolTip="Your points, in route order. Click a name or elevation to change it, then press Save changes. Select a row and press Delete to remove it. A named Chinook point is also saved in the ACP list.">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding Number}" IsReadOnly="True" Width="40"/>
+                        <DataGridTextColumn Header="Name (optional)" Binding="{Binding Name, UpdateSourceTrigger=LostFocus}" Width="120"/>
+                        <DataGridTextColumn Header="Latitude" Binding="{Binding LatText}" IsReadOnly="True" Width="*"/>
+                        <DataGridTextColumn Header="Longitude" Binding="{Binding LonText}" IsReadOnly="True" Width="*"/>
+                        <DataGridTextColumn Header="Elev (ft)" Binding="{Binding ElevFt, UpdateSourceTrigger=LostFocus}" Width="80"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Right: settings for the CDU and the in-game bar -->
+        <Border Grid.Column="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="16"
+                Effect="{DynamicResource Glow}" TextElement.Foreground="#000000">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Style="{DynamicResource Label}" Text="DCS SAYS"/>
+                    <TextBlock x:Name="DcsStatus" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,14" Text="Nothing yet."
+                               ToolTip="The last thing the loader in DCS reported. It updates while you fly."/>
+
+                    <TextBlock Style="{DynamicResource Label}" Text="YOUR SEAT (CHINOOK, KIOWA)"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,14">
+                        <TextBlock Text="Type into:" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="Seat" Width="150" SelectionChanged="Seat_Changed"
+                                  ToolTip="Which seat you fly from: in the Chinook it picks the CDU, in the Kiowa the MFD that gets the key presses. Also on the in-game bar (R/L button).">
+                            <ComboBoxItem Content="Right seat" Tag="right"/>
+                            <ComboBoxItem Content="Left seat" Tag="left"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <TextBlock Style="{DynamicResource Label}" Text="ROUTE AGAIN IN THE SAME AIRCRAFT"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,4">
+                        <ComboBox x:Name="RouteMode" Width="230" SelectionChanged="RouteMode_Changed"
+                                  ToolTip="Also on the in-game bar (Append / Replace button).">
+                            <ComboBoxItem Content="Append: only the new points" Tag="add"/>
+                            <ComboBoxItem Content="Replace: the whole list again" Tag="overwrite"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,14"
+                               Text="Append: mark more points in the air and press Route; only the new ones are added after the ones already in. A new aircraft (or a changed list) always gets the whole list. Every aircraft except the C-130J (which always starts a new route)."/>
+
+                    <TextBlock Style="{DynamicResource Label}" Text="SAVED PER SERVER"/>
+                    <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,4,0,6"
+                               Text="Every time Route finishes, your points are saved for that server, map and aircraft. Join that server in that aircraft again and they are back in the list; just press Route. Load puts a saved set in the list now, Delete forgets it."/>
+                    <TextBlock x:Name="NoSaved" FontSize="12" FontStyle="Italic" Margin="0,0,0,6" Text="Nothing saved yet. Press Route in a mission first."/>
+                    <ItemsControl x:Name="SavedList" Margin="0,0,0,14">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,4">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{DynamicResource PresetButton}" Content="Load" Click="LoadSet_Click" Tag="{Binding}" Margin="6,0,0,0"
+                                                    ToolTip="Put these points in the list now (replaces the list). Then press Route in the cockpit."/>
+                                            <Button Style="{DynamicResource PresetButton}" Content="Delete" Click="DeleteSet_Click" Tag="{Binding}" Margin="6,0,0,0"
+                                                    ToolTip="Forget this saved set."/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding ServerText}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Details}" FontSize="11" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Style="{DynamicResource Label}" Text="IN-GAME BAR"/>
+                    <CheckBox x:Name="AutoShow" Margin="0,6,0,6" Click="AutoShow_Click"
+                              ToolTip="Ticked: the small waypoint bar pops up by itself when you get into a Chinook, Apache, Kiowa, Hornet, Strike Eagle, C-130J, A-10C/C II or F-16C. Unticked: it stays hidden until you press the hotkey.">
+                        <TextBlock Text="Show the bar when I get into a Chinook, Apache, Kiowa, Hornet, Strike Eagle, C-130J, A-10C/C II or F-16C" TextWrapping="Wrap"/>
+                    </CheckBox>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="Hotkey:" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox x:Name="Hotkey" Width="140" IsReadOnly="True" Cursor="Hand" PreviewKeyDown="Hotkey_PreviewKeyDown"
+                                 GotKeyboardFocus="Hotkey_GotFocus" LostKeyboardFocus="Hotkey_LostFocus"
+                                 ToolTip="Shows or hides the in-game bar. Click here, then press the keys you want: Ctrl, Shift and/or Alt plus a letter or number (e.g. Ctrl+Alt+K). Esc cancels. Takes effect the next time DCS starts."/>
+                    </StackPanel>
+                    <TextBlock x:Name="HotkeyHint" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6" Text="Click the box and press your keys"/>
+                    <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="How to use it in the cockpit: press the hotkey to show the bar. Open the F10 map, move the map so the white dot sits on your spot, and press Mark. Repeat for each point. Then press Route twice: in the Chinook they become your flight plan, in the A-10C/C II they are added as new waypoints. Keep your hands off the CDU while it types. Drag the green square to move the bar; the Dot button hides the white dot."/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

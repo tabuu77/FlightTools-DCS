@@ -1,0 +1,47 @@
+name: Promote update to stable
+
+# Started by hand (Actions tab > Promote update to stable > Run workflow) once a beta build has been tested:
+# copies it, byte for byte, to the stable lane. The signature still matches, so nothing is re-signed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up SSH (pinned host key, no trust-on-first-use)
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # Secrets pasted on Windows can carry CR line endings, which ssh rejects as "invalid format".
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null || { echo "::error::SSH_PRIVATE_KEY is not a readable private key (paste the whole key, BEGIN to END lines)."; exit 1; }
+
+      - name: Promote
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+          scp $OPTS -P "$SSH_PORT" deploy/publish-update.sh deploy/updates.htaccess "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/"
+          ssh $OPTS -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'bash ~/dcsflighttools_updates/publish-update.sh promote'
+
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

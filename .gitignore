@@ -1,0 +1,9 @@
+tools/capture-*.jsonl
+bin/
+obj/
+*.user
+.vs/
+__pycache__/
+
+installer/Output/
+sg/

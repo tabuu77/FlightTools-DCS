@@ -1,0 +1,196 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>AH-64D Waypoints Guide</title>
+<style>
+@page { size: 7.5in 10in; margin: 0.35in 0.4in 0.45in 0.4in;
+  @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10.4pt; line-height: 1.38; color: #111; margin: 0; }
+header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #111; padding-bottom: 4px; margin-bottom: 7px; }
+h1 { font-size: 17pt; margin: 0; line-height: 1.1; }
+.meta { text-align: right; font-size: 7.4pt; color: #444; }
+.box { background: #eef1f5; border-left: 4px solid #333; padding: 5px 8px; margin: 6px 0; }
+.warn { background: #fff4cc; border-left-color: #c99a00; }
+.sec { break-inside: avoid; margin: 8px 0 4px; }
+h2 { font-size: 12pt; margin: 0 0 4px; background: #dfe6ee; border-left: 4px solid #111; padding: 3px 7px; }
+.row { display: flex; gap: 10px; align-items: flex-start; }
+.row .txt { flex: 1 1 56%; }
+.row .pic { flex: 0 0 40%; }
+.pic img { width: 100%; border: 1px solid #999; display: block; }
+.pic .cap { font-size: 6.8pt; color: #555; margin-top: 2px; }
+ol { margin: 2px 0 4px; padding-left: 17px; }
+li { margin: 1.5px 0; }
+.k { font-family: "DejaVu Sans Mono", monospace; font-weight: bold; font-size: 8.8pt; background: #222; color: #fff; border-radius: 3px; padding: 0 3px; white-space: nowrap; }
+.ku { font-family: "DejaVu Sans Mono", monospace; font-weight: bold; font-size: 8.8pt; background: #d9f2d9; border: 1px solid #6a6; border-radius: 3px; padding: 0 3px; white-space: nowrap; }
+.p { color: #555; font-size: 8.6pt; }
+table { border-collapse: collapse; width: 100%; margin: 3px 0; font-size: 9.2pt; }
+th, td { border: 1px solid #aaa; padding: 2px 4px; text-align: left; vertical-align: top; }
+th { background: #e5e5e5; }
+.foot { font-size: 6.8pt; color: #555; border-top: 1px solid #aaa; margin-top: 8px; padding-top: 3px; }
+.pb { break-before: page; }
+</style></head><body>
+
+<header>
+  <h1>AH-64D Apache: Waypoints</h1>
+  <div class="meta">Kneeboard guide v1.1<br>Pilot or CPG, on either MPD (TSD page)<br>Checked against the DCS AH-64D Flight Manual</div>
+</header>
+
+<div class="box"><b>Point types.</b> <b>WP</b> waypoint (W##) · <b>HZ</b> hazard, e.g. towers and wires (H##) · <b>CM</b> control measure, e.g. checkpoint, FARP, friendly or enemy unit (C##) · <b>TG</b> target/threat (T##). All four are made on the TSD <span class="k">POINT</span> page. A route can hold WP, HZ and CM. TG points can't go in a route, but you can fly <i>direct</i> to them.</div>
+<div class="box"><b>Button names.</b> Buttons around the MPD are named by side and number: <b>T</b>op, <b>B</b>ottom, <b>L</b>eft, <b>R</b>ight, counted from the top-left. <b>B6</b> is the 6th button along the bottom.</div>
+
+<div class="box"><b>Terms used here</b>
+<table style="margin-top:3px">
+<tr><td><b>KU</b></td><td><b>Keyboard Unit</b>: the small keyboard with a green text line, in front of each seat. You type codes, grids and names on it.</td></tr>
+<tr><td><b>MPD</b></td><td>Multi-Purpose Display: the two square screens with buttons around them.</td></tr>
+<tr><td><b>TSD</b></td><td>Tactical Situation Display: the moving map page on an MPD.</td></tr>
+<tr><td><b>MGRS</b></td><td>Military Grid Reference System: grid coordinates like 37S CV 7896 5981.</td></tr>
+<tr><td><b>CPG</b></td><td>Copilot/Gunner (front seat).</td></tr>
+<tr><td><b>TADS / HMD</b></td><td>Nose sight camera / helmet sight.</td></tr>
+<tr><td><b>EUFD</b></td><td>Up-front display that shows advisories and radios.</td></tr>
+</table></div>
+<div class="box warn" style="border:2px solid #c99a00;border-left-width:6px">
+<div style="font-size:11.5pt;font-weight:bold;margin-bottom:3px">⚠ Typing an MGRS grid: read this first</div>
+The F10 map and briefings give <b>10 digits</b>. The Apache wants <b>8</b>. If you type all 10, or the whole string, the KU just <b>flashes</b> and won't take it.
+<table style="margin:5px 0;font-size:10pt">
+<tr><th>F10 map shows</th><td colspan="4" style="font-family:'DejaVu Sans Mono',monospace;font-weight:bold">37 S &nbsp;CV &nbsp;7896<span style="color:#b00;text-decoration:line-through">4</span> &nbsp;5981<span style="color:#b00;text-decoration:line-through">0</span></td></tr>
+<tr><th>Part</th><td>Zone<br><b>37S</b></td><td>Square<br><b>CV</b></td><td>Easting (5)<br>keep first 4: <b>7896</b></td><td>Northing (5)<br>keep first 4: <b>5981</b></td></tr>
+<tr><th>On the KU</th><td colspan="2">Already filled in with <b>your</b> zone and square</td><td colspan="2">You type: <span class="ku" style="font-size:11pt">78965981</span> then <span class="ku">ENTER</span></td></tr>
+</table>
+<b>Rules:</b> ① Drop the <b>last digit</b> of each 5-digit block. Don't round. ② No spaces. ③ Only type the zone and square (e.g. 37SCV) if the target is in a <b>different</b> square from you. Use the KU <b>arrow keys</b> to move back onto the letters and type over them.<br>
+<b>Other ways:</b> press <span class="ku">CLR</span>, then type lat/long (<span class="ku">N421445E0420288</span>), or type a point name to copy its spot (<span class="ku">W11</span>), or Cursor Enter on the map.
+</div>
+
+<div class="sec pb">
+<h2>1 · Type in a point (Keyboard Unit)</h2>
+<div class="row"><div class="txt">
+<ol>
+<li>Press <span class="k">TSD</span> under the MPD, then <span class="k">POINT</span> <span class="p">B6</span>.</li>
+<li>Press <span class="k">ADD</span> <span class="p">L2</span>.</li>
+<li>Pick the type: <span class="k">WP</span> <span class="k">HZ</span> <span class="k">CM</span> or <span class="k">TG</span> <span class="p">L3–L6</span>.</li>
+<li>Press <span class="k">IDENT&gt;</span> <span class="p">L1</span>. The KU* now asks for 4 things. Finish each one with <span class="ku">ENTER</span>:</li>
+</ol>
+<table>
+<tr><th>KU asks</th><th>You type</th></tr>
+<tr><td>IDENT:</td><td>The point's code, e.g. <span class="ku">WP</span>. Not sure? <span class="k">ABR</span> (top row) lists the codes.</td></tr>
+<tr><td>FREE:</td><td>Your own label, up to 3 characters, e.g. <span class="ku">FRP</span>.</td></tr>
+<tr><td>UTM LAT/LONG:</td><td>Your own zone and square are already filled in (e.g. 37SCV). Type <b>only 8 digits</b>. See the yellow MGRS box on page 1.</td></tr>
+<tr><td>ALTITUDE:</td><td>Feet MSL. It fills in the ground height, so just press <span class="ku">ENTER</span>.</td></tr>
+</table>
+</div><div class="pic"><img src="mpd-add.svg"><div class="cap">TSD › POINT › ADD (orange = press, numbers = steps)</div></div></div>
+<p style="font-size:9pt;color:#333">* <b>KU</b>: Keyboard Unit &nbsp;·&nbsp; <b>MPD</b>: Multi-Purpose Display &nbsp;·&nbsp; <b>TSD</b>: Tactical Situation Display</p>
+<p>The new point is saved and shown in the status window at the bottom of the page.</p>
+</div>
+
+<div class="sec pb">
+<h2>2 · Drop a point on the map (cursor)</h2>
+<div class="row"><div class="txt">
+<ol>
+<li><span class="k">TSD</span> → <span class="k">POINT</span> <span class="p">B6</span> → <span class="k">ADD</span> <span class="p">L2</span>.</li>
+<li>Pick <span class="k">WP</span> <span class="k">HZ</span> <span class="k">CM</span> or <span class="k">TG</span> <span class="p">L3–L6</span>.</li>
+<li>Slew the MPD cursor onto the spot.</li>
+<li>Press Cursor Enter.</li>
+</ol>
+<p>This is the fastest way to make a point. It's created at ground level with a default code (WP, TU tower, CP checkpoint or TG), and its label is its number (e.g. W11). To change the label or height afterwards, use section 5.</p>
+</div><div class="pic"><img src="mpd-cursor.svg"><div class="cap">Cursor drop (orange = press, numbers = steps)</div></div></div>
+</div>
+
+<div class="sec">
+<h2>3 · Store where you are right now (fly-over)</h2>
+<div class="row"><div class="txt">
+<ol>
+<li><span class="k">TSD</span> → <span class="k">POINT</span> <span class="p">B6</span> → <span class="k">STO</span> <span class="p">L5</span>.</li>
+<li><span class="k">TYPE</span> <span class="p">L6</span> toggles <b>WP</b> or <b>TG</b>.</li>
+<li>Press <span class="k">NOW</span> <span class="p">L1</span> as you pass over the spot.</li>
+</ol>
+<p>The point is stored at your position and height, with the label <b>FLY</b>. Either crew seat can do this.</p>
+</div><div class="pic"><img src="mpd-store.svg"><div class="cap">POINT › STO (orange = press, numbers = steps)</div></div></div>
+</div>
+
+<div class="box"><b>Good to know</b><br>
+• Waypoints you place in the Mission Editor load as route <b>ALPHA</b>.<br>
+• The aircraft holds 10 routes. <span class="k">RTE</span> → <span class="k">RTM</span> <span class="p">B6</span> lets you switch routes or fly one in reverse.<br>
+• The route moves to the next point by itself. Watch for <b>WPT APPROACHING</b> and <b>WAYPOINT PASSED</b> on the EUFD.<br>
+• Don't see a point? Check that its type is turned on under <span class="k">SHOW</span>.</div>
+<div class="sec pb">
+<h2>4 · CPG: store what the TADS is looking at</h2>
+<div class="row"><div class="txt">
+<ol>
+<li>NVS Mode switch OFF (if it's on). Sight Select set to <b>TADS</b>.</li>
+<li>Put the TADS crosshair on the spot.</li>
+<li><span class="k">TSD</span> → <span class="k">POINT</span> <span class="p">B6</span> → <span class="k">STO</span> <span class="p">L5</span>.</li>
+<li><span class="k">TYPE</span> <span class="p">L6</span>: <b>WP</b> or <b>TG</b>.</li>
+<li>ARM/SAFE to <b>ARM</b>. Pull the laser (LRFD) trigger to the <b>1st detent</b> to get a range.</li>
+<li>Push the <b>STORE/UPDT</b> switch (TEDAC left grip) to <b>STORE</b>.</li>
+</ol>
+<p><b>Quick target:</b> with TADS as your sight, pushing STORE alone stores a <b>TG</b> point. You don't need the TSD for that. Label: <b>TAD</b>.</p>
+<p><b>With the helmet sight (HMD):</b> first set an auto range: <span class="k">WPN</span> → <span class="k">MANRNG</span> <span class="p">B6</span>, type <span class="ku">A</span> then <span class="ku">ENTER</span>. Then do steps 3, 4 and 6 while looking at the spot. Label: <b>HMD</b>.</p>
+</div><div class="pic"><img src="mpd-tads.svg"><div class="cap">TADS store (orange = press, numbers = steps)</div></div></div>
+</div>
+
+<div class="sec">
+<h2>5 · Edit a point</h2>
+<div class="row"><div class="txt">
+<ol>
+<li><span class="k">TSD</span> → <span class="k">POINT</span> <span class="p">B6</span>.</li>
+<li>Select the point. Either press <span class="k">POINT&gt;</span> <span class="p">L1</span> and type its name (<span class="ku">W11</span>, <span class="ku">C51</span>, <span class="ku">T04</span>), or Cursor Enter on it on the map.</li>
+<li>Press <span class="k">EDIT</span> <span class="p">L3</span>, then <span class="k">FREE&gt;</span> <span class="p">L1</span>.</li>
+<li>The KU steps through FREE, UTM LAT/LONG and ALTITUDE. Type over what you want to change. Press <span class="ku">ENTER</span> to keep a value.</li>
+</ol>
+<p>You can't change a point's code or number. For that, delete it and make a new one.</p>
+</div><div class="pic"><img src="mpd-edit.svg"><div class="cap">POINT › EDIT (orange = press, numbers = steps)</div></div></div>
+</div>
+
+<div class="sec pb">
+<h2>6 · Delete a point</h2>
+<div class="row"><div class="txt">
+<ol>
+<li><span class="k">TSD</span> → <span class="k">POINT</span> <span class="p">B6</span>.</li>
+<li>Select the point: <span class="k">POINT&gt;</span> <span class="p">L1</span> and type its name, or Cursor Enter on it.</li>
+<li>Press <span class="k">DEL</span> <span class="p">L4</span>.</li>
+<li>Press <span class="k">YES</span> <span class="p">L3</span> to delete. <span class="k">NO</span> <span class="p">L4</span> cancels.</li>
+</ol>
+<p>This removes the point from the aircraft completely. To take a point out of a route but keep it, use section 9.</p>
+</div><div class="pic"><img src="mpd-delete.svg"><div class="cap">POINT › DEL (orange = press, numbers = steps)</div></div></div>
+</div>
+
+<div class="sec">
+<h2>7 · Fly direct to a point</h2>
+<div class="row"><div class="txt">
+<ol>
+<li><span class="k">TSD</span> → <span class="k">RTE</span> <span class="p">B5</span> → <span class="k">DIR</span> <span class="p">L5</span>.</li>
+<li>Pick the point using one of these:
+  <br>• <span class="k">POINT&gt;</span> <span class="p">L1</span> and type its name (<span class="ku">W05</span>, <span class="ku">T03</span>)
+  <br>• Cursor Enter on it on the map
+  <br>• If it's in your route, press its button <span class="p">R2–R5</span> (scroll with <span class="p">R1/R6</span>).</li>
+</ol>
+<p>A solid green line runs from you to the point, and the steering cues follow it. Any point works, including TG. If the point is in your route, the route picks up again from there once you arrive.</p>
+</div><div class="pic"><img src="mpd-direct.svg"><div class="cap">RTE › DIR (orange = press, numbers = steps)</div></div></div>
+</div>
+
+<div class="sec pb">
+<h2>8 · Add a point to your route</h2>
+<div class="row"><div class="txt">
+<ol>
+<li><span class="k">TSD</span> → <span class="k">RTE</span> <span class="p">B5</span> → <span class="k">ADD</span> <span class="p">L2</span>.</li>
+<li><span class="k">POINT&gt;</span> <span class="p">L1</span> and type its name, or Cursor Enter on it on the map.</li>
+<li>Press the route button <span class="p">R2–R5</span> where it should go. Press the one next to <b>END</b> to put it last. Scroll the list with <span class="p">R1/R6</span>.</li>
+</ol>
+<p>The point must exist first (sections 1–4). A route holds WP, HZ and CM points, not TG.</p>
+</div><div class="pic"><img src="mpd-rte-add.svg"><div class="cap">RTE › ADD (orange = press, numbers = steps)</div></div></div>
+</div>
+
+<div class="sec">
+<h2>9 · Remove a point from your route</h2>
+<div class="row"><div class="txt">
+<ol>
+<li><span class="k">TSD</span> → <span class="k">RTE</span> <span class="p">B5</span> → <span class="k">DEL</span> <span class="p">L4</span>.</li>
+<li>Cursor Enter on the point, or press its route button <span class="p">R2–R5</span>.</li>
+</ol>
+<p>The point leaves the route but stays in the aircraft.</p>
+
+</div><div class="pic"><img src="mpd-rte-del.svg"><div class="cap">RTE › DEL (orange = press, numbers = steps)</div></div></div>
+</div>
+
+
+
+<div class="foot">AH-64D Waypoints kneeboard v1.1 · Steps checked against the <b>DCS AH-64D Flight Manual (EN)</b>, installed with DCS (Aug 2026 edition, pp. 294–319). The MPD drawings are our own simplified sketches, not to scale. DCS updates can move buttons. If a label doesn't match your cockpit, follow the label.</div>
+</body></html>

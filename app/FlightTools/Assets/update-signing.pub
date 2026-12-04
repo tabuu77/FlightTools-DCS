@@ -1,0 +1,5 @@
+# Public keys Flight Tools trusts for its own updates (latest.json.sig). One base64 key per line; # lines are notes.
+# Made with tools\KeyTool. Line 1: the release key (its private half is the GitHub secret UPDATE_SIGNING_KEY).
+# Line 2: the offline backup key. With no key lines, "Check for updates" says updates aren't set up in this build.
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEtRIRZwxLUoG2K8Nc1qCuimYPXkxpjpATB7rvRHk72blvhnUFncL9e6PWEEyjzS8yhQqhpRdhsBlcnrnLCo5knw==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+miJevXCG3B6wPtbFdvr9OasQxVjfvLmh+QCnjXR5UG1WBw5Qy7RP2oyVas51j9ot02GgQx+GWc6p+JLMxPr8A==

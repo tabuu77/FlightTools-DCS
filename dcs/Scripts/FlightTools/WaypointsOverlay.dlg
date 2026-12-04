@@ -1,0 +1,91 @@
+-- Flight Tools waypoint overlay: one thin bar of small buttons with a status line under it.
+-- A green square at the top left moves it. Loaded by Scripts/Hooks/FlightToolsWaypointsHook.lua. Layout only, no code.
+local function button(x, w, text, tip)
+    return {
+        ["type"] = "Button",
+        ["params"] = {
+            ["bounds"] = { ["h"] = 20, ["w"] = w, ["x"] = x, ["y"] = 4 },
+            ["enabled"] = true,
+            ["tabOrder"] = 0,
+            ["text"] = text,
+            ["tooltip"] = tip,
+            ["visible"] = true,
+            ["zindex"] = 0,
+        },
+        ["skin"] = { ["params"] = { ["name"] = "buttonSkinAwacs" } },
+    }
+end
+
+dialog = {
+    ["type"] = "Window",
+    ["params"] = {
+        ["bounds"] = { [1] = { ["h"] = 46, ["w"] = 560, ["x"] = 0, ["y"] = 0 } },
+        ["draggable"] = true,
+        ["enabled"] = true,
+        ["hasCursor"] = true,
+        ["lockFlow"] = false,
+        ["modal"] = false,
+        ["offscreen"] = false,
+        ["resizable"] = false,
+        ["zOrder"] = 112,
+        ["text"] = "",
+    },
+    ["skin"] = {
+        ["params"] = { ["headerHeight"] = 0, ["name"] = "windowSkin" },
+        ["states"] = { ["released"] = { [1] = { ["bkg"] = { ["center_center"] = "0x000000aa" } } } },
+    },
+    ["children"] = {
+        ["GrabButton"]  = button(24, 52, "Mark",  "Add the spot under the map crosshair (F10 map) as a new point for your route (not a cockpit markpoint)."),
+        ["UndoButton"]  = button(148, 52, "Undo",  "Remove the last point you grabbed."),
+        ["ClearButton"] = button(204, 52, "Clear", "Remove all points from the list."),
+        ["RouteButton"] = button(260, 60, "Route", "Type your points into the CDU. Press twice to confirm."),
+        ["StopButton"]  = button(324, 48, "Stop",  "Stop typing right away."),
+        ["SeatButton"]  = button(460, 56, "R CDU", "Which CDU to type into: R (right seat) or L (left seat). Click to switch."),
+        ["DotButton"]   = button(80, 64, "Dot", "Turn the white aiming dot in the middle of the screen on or off."),
+        ["ModeButton"]  = button(376, 80, "Append", "Append: in the same aircraft, Route types only your new points after the ones already in. Replace: Route types your whole list from the first point. A new aircraft always gets the whole list. Click to switch."),
+        -- green square: grab it to drag the bar anywhere (the spot is remembered)
+        ["MoveHandle"] = {
+            ["type"] = "Static",
+            ["params"] = {
+                ["bounds"] = { ["h"] = 14, ["w"] = 14, ["x"] = 4, ["y"] = 4 },
+                ["enabled"] = true,
+                ["text"] = "",
+                ["tooltip"] = "Drag this green square to move the bar. It stays where you put it.",
+                ["visible"] = true,
+            },
+            ["skin"] = {
+                ["params"] = { ["name"] = "staticSkin" },
+                ["states"] = { ["released"] = { [1] = { ["bkg"] = { ["center_center"] = "0x22cc44ff" } } } },
+            },
+        },
+        -- optional name for the next Grab (letters and digits; Chinook uses 9, A-10C II 12)
+        ["NameBox"] = {
+            ["type"] = "EditBox",
+            ["params"] = {
+                ["bounds"] = { ["h"] = 18, ["w"] = 90, ["x"] = 24, ["y"] = 26 },
+                ["enabled"] = true,
+                ["multiline"] = false,
+                ["password"] = false,
+                ["readOnly"] = false,
+                ["text"] = "",
+                ["tooltip"] = "Optional: type a name here, then press Mark. The new point gets that name.",
+                ["visible"] = true,
+                ["zindex"] = 0,
+            },
+            ["skin"] = { ["params"] = { ["name"] = "editBoxSkin" } },
+        },
+        ["StatusText"] = {
+            ["type"] = "Static",
+            ["params"] = {
+                ["bounds"] = { ["h"] = 16, ["w"] = 430, ["x"] = 120, ["y"] = 27 },
+                ["enabled"] = true,
+                ["text"] = "Flight Tools waypoints",
+                ["visible"] = true,
+            },
+            ["skin"] = {
+                ["params"] = { ["name"] = "staticSkin" },
+                ["states"] = { ["released"] = { [1] = { ["text"] = { ["color"] = "0xffffffff", ["fontSize"] = 11 } } } },
+            },
+        },
+    },
+}

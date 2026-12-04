@@ -1,0 +1,117 @@
+using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
+using System.Windows;
+using FlightTools.Logbook;
+
+// Every Windows DLL this app calls (ntdll, kernel32, advapi32, pdh) is loaded from System32 only, never from the
+// app's own folder, so a planted DLL next to FlightTools.exe cannot ride along into the admin helpers.
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+
+namespace FlightTools;
+
+public partial class App : Application
+{
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetDefaultDllDirectories(uint flags);
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        bool helper = e.Args.Length > 0 && (e.Args[0] == "--standby-loop" || e.Args[0] == "--cleanup");
+        if (helper)
+        {
+            // Admin helpers: any DLL loaded from here on comes from System32 only (LOAD_LIBRARY_SEARCH_SYSTEM32).
+            SetDefaultDllDirectories(0x00000800);
+        }
+
+        // flighttools.exe --standby-loop <app pid>: the admin helper that clears standby memory on a timer
+        // until Flight Tools closes (Tuning.StandbyLoop). No window.
+        if (e.Args.Length == 2 && e.Args[0] == "--standby-loop" && int.TryParse(e.Args[1], out var appPid) && appPid > 0)
+        {
+            Tuning.StandbyLoop.Run(appPid);
+            Shutdown();
+            return;
+        }
+
+        // flighttools.exe --cleanup apply|restore|standby <token>: the one-off admin run started by the Cleanup page.
+        // It changes only items on Tuning.Cleanup's safe list, reports to the admin-only folder and exits.
+        if (e.Args.Length == 3 && e.Args[0] == "--cleanup" && e.Args[1] is "apply" or "restore" or "standby" or "stoplink" or "modapply" or "modremove"
+            && Regex.IsMatch(e.Args[2], "^[0-9a-f]{32}$"))
+        {
+            Tuning.Cleanup.RunAdmin(e.Args[1], e.Args[2]);
+            Shutdown();
+            return;
+        }
+
+        // flighttools.exe --remove-dcs-scripts: run by the Windows uninstaller. Takes our line out of Export.lua and our two
+        // scripts out of every DCS Saved Games folder (exactly what the setup put in), then exits. No window.
+        if (e.Args.Length == 1 && e.Args[0] == "--remove-dcs-scripts")
+        {
+            foreach (var f in Setup.DcsScripts.Folders())
+                if (f.State != Setup.ScriptState.NotInstalled) Setup.DcsScripts.Remove(f.Path);
+            Shutdown();
+            return;
+        }
+
+        // Anything else that looks like a helper call is refused rather than opening the full app with odd arguments.
+        if (helper)
+        {
+            Shutdown();
+            return;
+        }
+
+        // Any unexpected error goes to a local log file next to the sortie files, never anywhere else.
+        DispatcherUnhandledException += (_, ex) => { LogCrash(ex.Exception); ex.Handled = false; };
+        AppDomain.CurrentDomain.UnhandledException += (_, ex) => LogCrash(ex.ExceptionObject as Exception);
+
+        // --store <folder> keeps sorties somewhere else, so tests never touch the real logbook.
+        var storeDir = e.Args.SkipWhile(a => a != "--store").Skip(1).FirstOrDefault();
+        var store = new Store(storeDir);
+        var window = new MainWindow(store);
+
+        // --replay <capture.jsonl> imports a recording made by tools/listen.py, for testing without DCS.
+        var replay = e.Args.SkipWhile(a => a != "--replay").Skip(1).FirstOrDefault();
+        if (replay != null)
+            window.ImportReplay(replay);
+
+        window.Show();
+
+        // First start on a PC with DCS: offer to put our scripts into DCS (asked once; the setup page has it after).
+        if (replay == null && storeDir == null && Setup.DcsScripts.ShouldAsk())
+        {
+            Setup.DcsScripts.MarkAsked();
+            var answer = MessageBox.Show(window,
+                "Flight Tools found DCS on this PC.\n\nThe Logbook and the FPS readings need two small Flight Tools scripts in DCS's Saved Games folder, " +
+                "plus one line in Export.lua (backed up first; lines from SRS, TheWay and other tools are left as they are). " +
+                "They only send flight data to this PC.\n\nSet that up now? It is removed again when you uninstall Flight Tools.",
+                "Welcome to Flight Tools for DCS", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer == MessageBoxResult.Yes)
+                foreach (var f in Setup.DcsScripts.Folders()) Setup.DcsScripts.Install(f.Path);
+        }
+
+        // After an update, bring the DCS scripts already installed up to date (once per version).
+        Setup.DcsScripts.RefreshAfterUpdate();
+
+        // Auto-clear of standby memory was left on last time: start it again (one Windows admin prompt).
+        if (Tuning.StandbyLoop.Enabled)
+            Tuning.StandbyLoop.Start();
+
+        // Put the last CPU preset back on DCS each time it starts.
+        Telemetry.DcsTuning.StartAutoApply();
+
+        if (!e.Args.Contains("--no-listen"))
+            window.StartListening();
+    }
+
+    private static void LogCrash(Exception? ex)
+    {
+        try
+        {
+            var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlightTools");
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "crash.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {ex}\r\n\r\n");
+        }
+        catch { /* nothing more we can do */ }
+    }
+}

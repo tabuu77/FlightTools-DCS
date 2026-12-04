@@ -1,0 +1,84 @@
+<UserControl x:Class="FlightTools.Views.GameBoostView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DCS status and the get-ready tools (CPU presets, shader caches, standby memory), shown in the Launcher so
+         everything you set before flying is on one page. Styles and brushes come from the main window's resources. -->
+    <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="16,12"
+            TextElement.Foreground="#000000">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="1.15*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="1.25*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- DCS right now -->
+            <StackPanel Grid.Column="0">
+                <TextBlock Style="{DynamicResource Label}" Text="DCS WORLD"/>
+                <TextBlock x:Name="DcsStatus" FontSize="20" FontWeight="SemiBold" Text="Not running" Margin="0,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Style="{DynamicResource Label}" Text="USING" Margin="0,2,10,2" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="DcsCpu" FontSize="13" Text="-" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Row="1" Style="{DynamicResource Label}" Text="MEMORY" Margin="0,2,10,2" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DcsMem" FontSize="13" Text="-"/>
+                    <TextBlock Grid.Row="2" Style="{DynamicResource Label}" Text="PRIORITY" Margin="0,2,10,2" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="DcsPriority" FontSize="13" Text="-"/>
+                    <TextBlock Grid.Row="3" Style="{DynamicResource Label}" Text="RUNS ON" Margin="0,2,10,2" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="DcsAffinity" FontSize="13" Text="-"/>
+                    <TextBlock Grid.Row="4" Style="{DynamicResource Label}" Text="FRAMES" Margin="0,2,10,2" VerticalAlignment="Top"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="DcsFrames" FontSize="13" Text="Waiting for DCS" TextWrapping="Wrap"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- CPU presets -->
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{DynamicResource Label}" Text="CPU PRESETS (REMEMBERED)" Margin="0,0,0,6"/>
+                <WrapPanel x:Name="PresetButtons"/>
+                <TextBlock x:Name="PresetStatus" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                           Text="These light up once DCS is running. Click one to turn it on; it comes back on by itself each time DCS starts while Flight Tools is open. Click the lit one again to turn it off for good. Point at one to see what it does."/>
+            </StackPanel>
+
+            <!-- Shader caches -->
+            <StackPanel Grid.Column="4">
+                <TextBlock Style="{DynamicResource Label}" Text="SHADER CACHES" Margin="0,0,0,6"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{DynamicResource PresetButton}" Margin="6,0,0,0" Content="Clear" Click="ClearCache_Click"
+                            ToolTip="Moves DCS's fxo and metashaders2 folders to the Recycle Bin. DCS rebuilds them on its next start."/>
+                    <TextBlock x:Name="CacheSize" FontSize="14" VerticalAlignment="Center" Text="-" TextWrapping="Wrap"/>
+                </DockPanel>
+                <TextBlock x:Name="CacheStatus" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Worth clearing after a graphics driver or DCS update if you get stutters or odd graphics. Close DCS first."/>
+            </StackPanel>
+
+            <!-- Standby memory -->
+            <StackPanel Grid.Column="6">
+                <TextBlock Style="{DynamicResource Label}" Text="STANDBY MEMORY" Margin="0,0,0,6"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{DynamicResource PresetButton}" Margin="6,0,0,0" Content="Clear" Click="ClearStandby_Click"
+                            ToolTip="Empties Windows' standby list (files cached in spare RAM). Windows asks for admin permission."/>
+                    <TextBlock x:Name="StandbySize" FontSize="14" VerticalAlignment="Center" Text="-"/>
+                </DockPanel>
+                <CheckBox x:Name="AutoStandby" Margin="0,8,0,0" Click="AutoStandby_Click" Content="Auto-clear while Flight Tools is open"/>
+                <DockPanel Margin="20,4,0,0">
+                    <TextBlock x:Name="IntervalText" DockPanel.Dock="Right" Width="86" FontSize="12" VerticalAlignment="Center" TextAlignment="Right"/>
+                    <Slider x:Name="IntervalSlider" Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True"
+                            VerticalAlignment="Center" ValueChanged="IntervalSlider_ValueChanged"/>
+                </DockPanel>
+                <TextBlock x:Name="AutoStandbyStatus" FontSize="12" TextWrapping="Wrap" Margin="20,2,0,0"/>
+                <TextBlock x:Name="StandbyStatus" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="Files Windows keeps cached in spare RAM. Clearing it may help PCs with less memory (16 GB or under) that stutter while DCS loads."/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

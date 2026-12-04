@@ -1,0 +1,12 @@
+# Flight Tools feedback inbox (put here by deploy/publish-update.sh; don't edit on the server).
+Options -Indexes
+DirectoryIndex index.php
+# Only the inbox script answers. config.php and anything else here is refused.
+Require all denied
+<FilesMatch "^(index\.php)?$">
+  Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Cache-Control "no-store"
+</IfModule>

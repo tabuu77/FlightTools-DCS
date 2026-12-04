@@ -1,0 +1,51 @@
+<UserControl x:Class="FlightTools.Views.FeedbackView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Styles and brushes come from the main window's resources. -->
+    <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="18"
+            Effect="{DynamicResource Glow}" TextElement.Foreground="#000000">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+                <TextBlock Text="Feedback" FontSize="24" FontWeight="SemiBold"/>
+                <TextBlock FontSize="15" TextWrapping="Wrap" Margin="0,6,0,14"
+                           Text="Found a bug or have an idea? Write it here and press Send. It goes straight to the Flight Tools team. Nothing is sent until you press Send."/>
+
+                <TextBlock Text="WHAT IS IT?" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <ComboBox x:Name="Kind" Width="200" HorizontalAlignment="Left" SelectionChanged="Kind_Changed"
+                          ToolTip="Pick the kind of message.">
+                    <ComboBoxItem Content="Bug (something is broken)" Tag="Bug" IsSelected="True"/>
+                    <ComboBoxItem Content="Idea" Tag="Idea"/>
+                    <ComboBoxItem Content="Question" Tag="Question"/>
+                    <ComboBoxItem Content="Other" Tag="Other"/>
+                </ComboBox>
+
+                <TextBlock Text="YOUR MESSAGE" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                <TextBox x:Name="Message" Height="180" FontSize="14" TextWrapping="Wrap" AcceptsReturn="True" MaxLength="4000"
+                         VerticalScrollBarVisibility="Auto" TextChanged="Text_Changed"
+                         ToolTip="What happened, which tab or aircraft, and what you expected. Up to 4000 characters."/>
+                <TextBlock x:Name="Count" Foreground="{DynamicResource Muted}" Margin="0,2,0,0"/>
+
+                <TextBlock Text="HOW CAN WE REACH YOU? (OPTIONAL)" FontWeight="SemiBold" Margin="0,12,0,4"/>
+                <TextBox x:Name="Contact" Width="320" HorizontalAlignment="Left" FontSize="14" MaxLength="100" TextChanged="Text_Changed"
+                         ToolTip="Your Discord name or email, only if you want an answer. Leave it empty to stay anonymous."/>
+
+                <CheckBox x:Name="AddInfo" IsChecked="True" Margin="0,14,0,0" Checked="Check_Changed" Unchecked="Check_Changed"
+                          Content="Add my Flight Tools version, aircraft and Windows version (helps us find bugs)"
+                          ToolTip="Untick to send only your message and contact."/>
+
+                <TextBlock Text="EXACTLY WHAT WILL BE SENT" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="4" Padding="8" Background="#E0E0E0">
+                    <TextBlock x:Name="Preview" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"/>
+                </Border>
+                <TextBlock FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="No name, files, logs or computer details are sent besides what is shown above."/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                    <Button x:Name="SendButton" Style="{DynamicResource PresetButton}" Content="Send" Click="Send_Click" MinWidth="90"
+                            ToolTip="Send this message to the Flight Tools team."/>
+                    <TextBlock x:Name="Status" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="14" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FlightTools</AssemblyName>
+    <RootNamespace>FlightTools</RootNamespace>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Version>0.1.0</Version>
+    <ApplicationIcon>Assets\FlightTools.ico</ApplicationIcon>
+    <!-- Security rule 6: no NuGet packages. Everything here is the .NET base library. -->
+    <!-- No packages means nothing to audit online, so builds never try to reach nuget.org (dotnet.exe stays firewalled). -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\FlightTools.ico" />
+  </ItemGroup>
+
+  <!-- The DCS scripts ship inside the exe, so the setup page installs exactly what was built (nothing downloaded). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\dcs\Scripts\FlightTools\FlightToolsExport.lua" LogicalName="FlightToolsExport.lua" />
+    <EmbeddedResource Include="..\..\dcs\Scripts\Hooks\FlightToolsHook.lua" LogicalName="FlightToolsHook.lua" />
+    <EmbeddedResource Include="..\..\dcs\Scripts\FlightTools\FlightToolsWaypoints.lua" LogicalName="FlightToolsWaypoints.lua" />
+    <EmbeddedResource Include="..\..\dcs\Scripts\FlightTools\WaypointsOverlay.dlg" LogicalName="WaypointsOverlay.dlg" />
+    <EmbeddedResource Include="..\..\dcs\Scripts\FlightTools\WaypointsCrosshair.dlg" LogicalName="WaypointsCrosshair.dlg" />
+    <EmbeddedResource Include="..\..\dcs\Scripts\Hooks\FlightToolsWaypointsHook.lua" LogicalName="FlightToolsWaypointsHook.lua" />
+  </ItemGroup>
+
+  <!-- The logbook switch's sounds. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\switch-on.wav" LogicalName="switch-on.wav" />
+    <EmbeddedResource Include="Assets\switch-off.wav" LogicalName="switch-off.wav" />
+  </ItemGroup>
+
+  <!-- Public keys trusted for Flight Tools' own updates (see Launcher\SelfUpdate.cs and tools\KeyTool). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\update-signing.pub" LogicalName="update-signing.pub" />
+    <!-- The Update notes tab. -->
+    <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="CHANGELOG.md" />
+    <EmbeddedResource Include="..\..\docs\help.md" LogicalName="help.md" />
+  </ItemGroup>
+
+  <!-- Kneeboard guide packs ship inside the exe too (Kneeboard tab installs them; nothing downloaded). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\kneeboards\AH-64D_Waypoints\pages\*.png" LogicalName="Kneeboard.AH-64D_Waypoints.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

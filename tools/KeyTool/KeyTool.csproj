@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Owner-only tool: makes the update signing keys. No NuGet packages (security rule). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FlightTools-KeyTool</AssemblyName>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

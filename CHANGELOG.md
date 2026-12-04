@@ -1,0 +1,73 @@
+# Flight Tools update notes
+<!-- Shown on the app's Update notes tab. Newest first. Add a line under the top date for every change that ships;
+     start a new "## " date heading when the date changes. Keep each line short and plain. -->
+
+## 3 Dec 2026
+- Launcher: when DCS is already running, a line under the grey Fly buttons now says why they are off.
+- Kneeboard: the Apache waypoint guide now uses our own drawings of the screen buttons, with orange boxes and step numbers.
+- New Help! tab: simple step-by-step help for every tab.
+- New Feedback tab: send us a bug, idea or question straight from the app. It shows exactly what is sent, and nothing goes out until you press Send.
+- Waypoints: the in-game bar buttons are now in the order Mark, Dot, Undo, Clear, Route, Stop, Append.
+- Waypoints: mark more points in the air and press Route again. In the same aircraft only the new points are added after the ones already in (Append). Switch to Replace on the in-game bar or the Waypoints tab to type the whole list again. A new aircraft, or a changed list, always gets the whole list. Works in every aircraft except the C-130J.
+- Waypoints: DCS now picks up updated Flight Tools waypoint scripts by itself, without rejoining.
+- Waypoints: your saved points now also come back when you leave a server and rejoin it without restarting DCS.
+- Flight Tools now checks for updates by itself and lights up the button when one is ready (it never installs without your click). Untick Auto next to the button to turn this off.
+- Waypoints: the help at the top of the tab is now short steps with bigger text, plus an Aircraft notes picker that opens on the aircraft you are flying.
+- Waypoints: your points are now saved per server. Every time Route finishes, Flight Tools keeps them for that server, map and aircraft, and puts them back in the list when you join again. See and delete them under Saved per server.
+- The status light at the top right is now amber while DCS is off (green when flying).
+- Waypoints: pick your own hotkey for the in-game bar. Click the Hotkey box and press the keys you want.
+- Mods & Config: clicking Manage on several mods quickly no longer loses one of them.
+- Kneeboard: removed the Preview button (the preview is always showing on the right).
+- Waypoints: OH-58D Kiowa support. Route writes your points over waypoints 1W, 2W and so on from your seat's MFD, and makes them Route 1. In the left seat, set the bar's R MFD button to L MFD.
+- After an update, Flight Tools now refreshes its DCS scripts by itself (no need to press Install DCS scripts again).
+- Launcher: the CPU preset you last turned on now comes back on by itself every time DCS starts.
+- Logbook: the on/off switch now sounds like a real cockpit switch.
+- Update notes: tidied the version line at the top of this page.
+
+## 2 Dec 2026 (versions 0.2.3 to 0.2.5)
+- Flight Tools now updates itself: press "Check for updates" next to the app name. Updates come from our own server, are signed, and are checked before they install.
+- Small updates: a normal update is about 6 MB instead of the full 48 MB installer.
+- New download page to share with friends, with the installer's SHA-256 fingerprint.
+- New Update notes tab (this page), in 0.2.5.
+- Waypoints: C-130J support (new route 1 from where you are, custom waypoints, LEGS), tuned for speed.
+- Waypoints: AH-64D, F/A-18C, F-15E and the original A-10C supported.
+- Waypoints: Route overwrites from the first waypoint in every aircraft except the A-10s. Mark your home field first if you want it in the route.
+- Waypoints: the Grab button is now called Mark.
+- Logbook simplified: kills, flight time and graded takeoffs and landings, with JSON/CSV export and import.
+
+## 2 Dec 2026 (earlier)
+- New Waypoints tab: mark spots on the F10 map and Flight Tools types them into the cockpit for you.
+- First aircraft: CH-47F, A-10C II and F-16C, with optional point names.
+- Small in-game bar for VR (Ctrl+Shift+W): Mark, Undo, Clear, Route and Stop without leaving the cockpit. Drag it by the green square.
+
+## 30 Nov 2026
+- Mods: mods that replace files in the DCS install folder, with the originals kept for Off.
+- Mods: finds mods you installed by hand and leaves them alone.
+
+## 26 Nov 2026
+- Launcher now holds the DCS status, frame times, CPU presets, shader caches and standby memory.
+- Pages fit the window on big and small screens.
+
+## 23 Nov 2026
+- Kneeboard tab: install or remove guide packs. First pack: AH-64D Waypoints.
+
+## 21 Nov 2026
+- Windows installer with the .NET runtime bundled, so there's nothing else to install.
+- Launcher: Fly in VR / Fly 2D start your companion programs, then DCS. Force-close Meta Link.
+- Works on any PC: finds DCS, Steam libraries, VR software and your programs by itself.
+- Mods & Config: mod manager with safe unpacking and backups.
+- First-start setup installs the DCS export and hook scripts.
+- Logbook on/off key, and sorties are saved if DCS crashes.
+- Security hardening for the admin helpers.
+
+## 20 Nov 2026
+- Buttons light up gold with a green LED when active. CPU presets are toggles and are remembered.
+
+## 16 Nov 2026
+- Cleanup tab: switch off unneeded updaters and startup programs, with an exact Restore.
+- Performance: standby memory size, Clear button and auto-clear timer.
+
+## 1 Nov 2026
+- First version: career logbook with stat tiles, flight timeline, starred and deleted sorties.
+- Performance tab: live CPU, GPU, memory and DCS frame times, CPU presets and shader cache cleanup.
+- App icon and the black, silver and flag look.

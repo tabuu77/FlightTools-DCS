@@ -1,0 +1,24 @@
+# Flight Tools update lane (beta/ or stable/). Put here by deploy/publish-update.sh; don't edit on the server.
+Options -Indexes
+
+# Serve only the signed list and our installers. Everything else (stray files, .new leftovers) is refused.
+Require all denied
+<FilesMatch "^(latest\.json|latest\.json\.sig|FlightTools-(Setup|Update)-[0-9.]+\.exe)$">
+  Require all granted
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  # The list changes with every release, so neither browsers nor Cloudflare may keep an old copy.
+  <FilesMatch "^latest\.json(\.sig)?$">
+    Header always set Cache-Control "no-store"
+  </FilesMatch>
+  # Installer names are never reused, so they can be cached; always downloaded, never opened in the browser.
+  <FilesMatch "\.exe$">
+    Header always set Content-Disposition "attachment"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_mime.c>
+  AddType application/json .json
+  AddType application/octet-stream .sig .exe
+</IfModule>

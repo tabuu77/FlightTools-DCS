@@ -141,7 +141,7 @@ public partial class ModsView : UserControl
 
     // ---------------------------------------------------------------- Back up / Restore my setup
 
-    private void Backup_Click(object sender, RoutedEventArgs e)
+    private async void Backup_Click(object sender, RoutedEventArgs e)
     {
         if (SetupBackup.DcsRunning) { BackupStatus.Text = "Close DCS first. It rewrites its settings when it exits."; return; }
         var dlg = new SaveFileDialog
@@ -155,10 +155,12 @@ public partial class ModsView : UserControl
             MessageBox.Show("This is on your Windows drive, which a Windows reinstall wipes. Save it here anyway?\n\nA USB stick or another drive is safer.",
                 "Back up my setup", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         BackupStatus.Text = "Backing up...";
-        BackupStatus.Text = SetupBackup.Create(dlg.FileName, includeFlightTools: true);
+        IsEnabled = false;
+        try { BackupStatus.Text = await Task.Run(() => SetupBackup.Create(dlg.FileName, includeFlightTools: true)); }
+        finally { IsEnabled = true; }
     }
 
-    private void Restore_Click(object sender, RoutedEventArgs e)
+    private async void Restore_Click(object sender, RoutedEventArgs e)
     {
         if (SetupBackup.DcsRunning) { BackupStatus.Text = "Close DCS first. It rewrites its settings when it exits and would undo the restore."; return; }
         var dlg = new OpenFileDialog { Title = "Pick your setup backup", Filter = "Flight Tools setup backup (*.zip)|*.zip" };
@@ -175,7 +177,9 @@ public partial class ModsView : UserControl
                    "\nOnly restore backups you made yourself.";
         if (MessageBox.Show(text, "Restore my setup", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         BackupStatus.Text = "Restoring...";
-        BackupStatus.Text = SetupBackup.Restore(dlg.FileName, includeFlightTools: true);
+        IsEnabled = false;
+        try { BackupStatus.Text = await Task.Run(() => SetupBackup.Restore(dlg.FileName, includeFlightTools: true)); }
+        finally { IsEnabled = true; }
         Refresh();
     }
 }

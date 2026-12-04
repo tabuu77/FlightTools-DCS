@@ -54,7 +54,8 @@ public static class SetupBackup
 
     // Inside Saved Games\<DCS>: folders taken whole, and single files.
     private static readonly string[] DcsDirs = { @"Config\Input", @"Config\View", "InputUserProfiles", "InputCommands", "Kneeboard" };
-    private static readonly string[] DcsFiles = { @"Config\options.lua", @"Config\autoexec.cfg" };
+    // autoexec.cfg is left out on purpose: DCS runs it as code at start, and backups get shared.
+    private static readonly string[] DcsFiles = { @"Config\options.lua" };
     // Inside %LOCALAPPDATA%\FlightTools.
     private static readonly string[] AppDirs = { "sorties" };
     private static readonly string[] AppFiles = { "launcher.json", "logging-off.txt" };
@@ -135,7 +136,7 @@ public static class SetupBackup
         var folders = DcsScripts.Folders();
         if (folders.Count == 0) return "No DCS Saved Games folder found on this PC, so there is nothing to back up.";
 
-        var manifest = new BackupManifest { Created = DateTime.Now, Computer = Environment.MachineName, FlightToolsData = includeFlightTools };
+        var manifest = new BackupManifest { Created = DateTime.Now, FlightToolsData = includeFlightTools };   // no PC name: backups get shared
         var tmp = zipPath + ".tmp";
         int files = 0;
         var names = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);   // GUID -> device names
@@ -157,7 +158,9 @@ public static class SetupBackup
                         {
                             var g = m.Groups[1].Value.ToUpperInvariant();
                             if (!names.TryGetValue(g, out var set)) names[g] = set = new(StringComparer.OrdinalIgnoreCase);
-                            var dev = Path.GetFileName(full)[..m.Index].Trim();
+                            // DCS writes "<name> {GUID}" and keeps the name's own trailing spaces, so only that one space goes.
+                            var dev = Path.GetFileName(full)[..m.Index];
+                            if (dev.EndsWith(' ')) dev = dev[..^1];
                             if (dev.Length > 0) set.Add(dev);
                         }
                     }
@@ -275,6 +278,7 @@ public static class SetupBackup
             int aircraft = 0;
             foreach (var name in manifest.DcsFolders)
             {
+                if (name is not ("DCS" or "DCS.openbeta")) continue;      // never a path from the zip
                 var src = Path.Combine(staging, "DCS", name);
                 if (!Directory.Exists(src)) continue;
                 var dest = DestinationFor(name, manifest.DcsFolders);

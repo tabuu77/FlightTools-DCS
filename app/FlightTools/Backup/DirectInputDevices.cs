@@ -59,7 +59,7 @@ public static class DirectInputDevices
                     // For USB devices the product GUID's first field is PID << 16 | VID.
                     var d1 = BitConverter.ToUInt32(product.ToByteArray(), 0);
                     var vidPid = $"VID_{d1 & 0xFFFF:X4}&PID_{d1 >> 16:X4}";
-                    var name = (Marshal.PtrToStringUni(p + OffInstanceName, 260) ?? "").Split('\0')[0].Trim();
+                    var name = (Marshal.PtrToStringUni(p + OffInstanceName, 260) ?? "").Split('\0')[0];   // untrimmed: DCS keeps trailing spaces
                     list.Add(new InputDevice(instance.ToString("D").ToUpperInvariant(), vidPid, name));
                 }
                 catch (Exception) { }

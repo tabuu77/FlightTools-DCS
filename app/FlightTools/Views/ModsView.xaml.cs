@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using FlightTools.Backup;
 using FlightTools.Mods;
 using FlightTools.Setup;
 using Microsoft.Win32;
@@ -135,6 +136,46 @@ public partial class ModsView : UserControl
             "Mods", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return;
         Status.Text = _mods.Remove(row.Name);
+        Refresh();
+    }
+
+    // ---------------------------------------------------------------- Back up / Restore my setup
+
+    private void Backup_Click(object sender, RoutedEventArgs e)
+    {
+        if (SetupBackup.DcsRunning) { BackupStatus.Text = "Close DCS first. It rewrites its settings when it exits."; return; }
+        var dlg = new SaveFileDialog
+        {
+            Title = "Save your setup backup",
+            Filter = "Flight Tools setup backup (*.zip)|*.zip",
+            FileName = $"FlightTools-setup-{DateTime.Now:yyyy-MM-dd}.zip",
+        };
+        if (dlg.ShowDialog() != true) return;
+        if (SetupBackup.OnWindowsDrive(dlg.FileName) &&
+            MessageBox.Show("This is on your Windows drive, which a Windows reinstall wipes. Save it here anyway?\n\nA USB stick or another drive is safer.",
+                "Back up my setup", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        BackupStatus.Text = "Backing up...";
+        BackupStatus.Text = SetupBackup.Create(dlg.FileName, includeFlightTools: true);
+    }
+
+    private void Restore_Click(object sender, RoutedEventArgs e)
+    {
+        if (SetupBackup.DcsRunning) { BackupStatus.Text = "Close DCS first. It rewrites its settings when it exits and would undo the restore."; return; }
+        var dlg = new OpenFileDialog { Title = "Pick your setup backup", Filter = "Flight Tools setup backup (*.zip)|*.zip" };
+        if (dlg.ShowDialog() != true) return;
+        var m = SetupBackup.ReadManifest(dlg.FileName);
+        if (m == null) { BackupStatus.Text = "That file is not a Flight Tools setup backup."; return; }
+        var (map, missing) = SetupBackup.MatchDevices(m.Devices);
+        int same = m.Devices.Count - map.Count - missing.Count;
+        var text = $"Restore your setup from {m.Created:d MMM yyyy HH:mm}?\n\n" +
+                   $"Controllers: {m.Devices.Count} in the backup. {same + map.Count} found on this PC" +
+                   (map.Count > 0 ? $" ({map.Count} with a new ID, which Flight Tools fixes)" : "") + "." +
+                   (missing.Count > 0 ? $"\nNot plugged in or not found: {string.Join(", ", missing)}. Their bindings are restored but won't work until they match. Plug them in first if you can." : "") +
+                   "\n\nYour current controls and settings are moved to a FlightTools-before-restore folder first, so nothing is lost." +
+                   "\nOnly restore backups you made yourself.";
+        if (MessageBox.Show(text, "Restore my setup", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        BackupStatus.Text = "Restoring...";
+        BackupStatus.Text = SetupBackup.Restore(dlg.FileName, includeFlightTools: true);
         Refresh();
     }
 }

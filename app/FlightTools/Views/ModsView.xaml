@@ -70,6 +70,18 @@
         <Border Grid.Column="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="16"
                 Effect="{DynamicResource Glow}" TextElement.Foreground="#000000">
             <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                    <TextBlock Style="{DynamicResource Label}" Text="BACK UP MY SETUP"/>
+                    <TextBlock FontSize="11" TextWrapping="Wrap" Margin="0,2,0,6"
+                               Text="Saves all your DCS controls (every aircraft, modifiers too), game options, views and kneeboards, plus your logbook, into one file. After a Windows reinstall or on a new computer: install DCS and Flight Tools, plug in your sticks, then press Restore. Flight Tools gives your sticks their new IDs by itself. Close DCS first."/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{DynamicResource PresetButton}" Content="Back up my setup" Click="Backup_Click"
+                                ToolTip="Makes one .zip with your DCS controls, options, views, kneeboards and logbook. Save it on a USB stick or another drive, not on C: (a Windows reinstall wipes C:)."/>
+                        <Button Style="{DynamicResource PresetButton}" Content="Restore my setup" Click="Restore_Click" Margin="6,0,0,0"
+                                ToolTip="Puts a setup backup back. Your current controls are kept in a FlightTools-before-restore folder first, so nothing is lost. Only restore backups you made yourself."/>
+                    </StackPanel>
+                    <TextBlock x:Name="BackupStatus" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                </StackPanel>
                 <TextBlock DockPanel.Dock="Top" Style="{DynamicResource Label}" Text="ALREADY IN DCS (INSTALLED OUTSIDE FLIGHT TOOLS)"/>
                 <TextBlock DockPanel.Dock="Top" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,8"
                            Text="Aircraft, tech and terrain mods and liveries found in your Saved Games folder. They are on and Flight Tools leaves them exactly as they are. Press Manage to copy one into Flight Tools so its On/Off switch works too (nothing in DCS changes)."/>

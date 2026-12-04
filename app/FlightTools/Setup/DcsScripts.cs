@@ -47,6 +47,8 @@ public static class DcsScripts
     private static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
 
     // Saved Games can be moved to another drive, so ask Windows where it is.
+    public static string SavedGamesFolder() => SavedGames();
+
     private static string SavedGames()
     {
         try

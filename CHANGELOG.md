@@ -4,6 +4,7 @@
 
 ## 3 Dec 2026
 - Mods & Config: new Back up my setup / Restore my setup. One file holds your DCS controls for every aircraft (modifiers too), options, views, kneeboards and logbook. On a new computer or after a Windows reinstall, Restore gives your sticks their new IDs by itself. New, so keep your backup file until you have checked your controls in DCS.
+- Help!: how to back up and restore your setup.
 - Launcher: when DCS is already running, a line under the grey Fly buttons now says why they are off.
 - Kneeboard: the Apache waypoint guide now uses our own drawings of the screen buttons, with orange boxes and step numbers.
 - New Help! tab: simple step-by-step help for every tab.

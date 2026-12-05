@@ -225,14 +225,26 @@ public static class InstallMods
     public static string AdminApply(string name) => Apply(name, admin: true);
     public static string AdminRemove(string name) => Remove(name, admin: true);
 
-    // The admin step takes DCS's folder only from machine-wide places (Program Files or a machine-wide install entry),
-    // never from your own user registry, and only when that folder really needs admin.
+    // The admin step works only on a DCS folder inside Program Files that only administrators can change, with no
+    // link or user-changeable folder anywhere between Program Files and it. (Where the path came from doesn't matter
+    // then: nothing a normal program can make passes these checks.) Any other folder gets the no-admin path.
     private static string? RootFor(bool admin)
     {
         var root = DcsRoot();
-        if (root == null) return null;
+        if (root == null || !Directory.Exists(root)) return null;
         if (!admin) return NeedsAdmin(root) ? null : root;
-        return NeedsAdmin(root) ? root : null;
+        if (!NeedsAdmin(root)) return null;
+        var full = Path.GetFullPath(root).TrimEnd('\\');
+        foreach (var pf in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
+        {
+            var pfPath = Environment.GetFolderPath(pf);
+            if (string.IsNullOrEmpty(pfPath)) continue;
+            var baseDir = Path.GetFullPath(pfPath).TrimEnd('\\');
+            if (full.StartsWith(baseDir + "\\", StringComparison.OrdinalIgnoreCase)
+                && PathProblem(baseDir, Path.Combine(full, "x"), admin: true) == null)
+                return root;
+        }
+        return null;
     }
 
     private static string Apply(string name, bool admin)

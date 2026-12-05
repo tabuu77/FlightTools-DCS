@@ -356,7 +356,7 @@ public static class Launch
 
     public static string? Start(string path, string args)
     {
-        if (!(LocalExe(path) || System.Text.RegularExpressions.Regex.IsMatch(path ?? "", @"^steam://rungameid/\d+$")) || !SafeArgs(args))
+        if (!(LocalExe(path) || System.Text.RegularExpressions.Regex.IsMatch(path, @"^steam://rungameid/\d+$")) || !SafeArgs(args))
             return "refused: not a program on this PC";
         try
         {

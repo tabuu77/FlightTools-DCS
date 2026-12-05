@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using FlightTools.Launcher;
+using FlightTools.Tray;
 using Microsoft.Win32;
 
 namespace FlightTools.Views;
@@ -102,6 +103,31 @@ public partial class LauncherView : UserControl
 
         var version = Launch.DcsVersion(_settings.DcsPath);
         DcsVersion.Text = version == null ? "Version unknown" : "Installed version " + version;
+        ShowTrayOptions();
+    }
+
+    // ---------------------------------------------------------------- Window and tray
+
+    private void ShowTrayOptions()
+    {
+        var t = TraySettings.Current;
+        TrayIcon.IsChecked = t.TrayIcon;
+        HideWhileDcs.IsChecked = t.HideWhileDcs;
+        CloseToTray.IsChecked = t.CloseToTray;
+        StartWithWindows.IsChecked = t.StartWithWindows;
+        // Close to tray and Start in tray need the icon to get the window back.
+        CloseToTray.IsEnabled = StartWithWindows.IsEnabled = t.TrayIcon;
+    }
+
+    private void Tray_Click(object sender, RoutedEventArgs e)
+    {
+        var t = TraySettings.Current;
+        t.TrayIcon = TrayIcon.IsChecked == true;
+        t.HideWhileDcs = HideWhileDcs.IsChecked == true;
+        t.CloseToTray = CloseToTray.IsChecked == true && t.TrayIcon;
+        t.StartWithWindows = StartWithWindows.IsChecked == true && t.TrayIcon;
+        t.Save();
+        ShowTrayOptions();
     }
 
     // Online, only on this button: asks GitHub for each listed project's newest release (see UpdateCheck).
@@ -138,14 +164,12 @@ public partial class LauncherView : UserControl
             UpdateCheck.OpenWebsite(source);
     }
 
-    private void StopLink_Click(object sender, RoutedEventArgs e)
+    private async void StopLink_Click(object sender, RoutedEventArgs e)
     {
-        var answer = MessageBox.Show(Window.GetWindow(this),
-            "Force-close Meta Quest Link?\n\nThis stops Meta's Oculus VR Runtime Service and closes its Link programs. " +
-            (Launch.IsRunning("DCS") ? "DCS is running and will lose the headset.\n\n" : "") +
-            "To start Link again, open the Meta Horizon Link app from the Start menu or your chosen location.\n\nWindows will ask for admin permission.",
-            "Meta Link", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (answer != MessageBoxResult.Yes) return;
+        if (!await MainWindow.Ask("Force-close Meta Quest Link? This stops Meta's Oculus VR Runtime Service and closes its Link programs. " +
+                (Launch.IsRunning("DCS") ? "DCS is running and will lose the headset. " : "") +
+                "To start Link again, open the Meta Horizon Link app. Windows will ask for admin permission.",
+                "Force-close Link")) return;
         Status.Text = Tuning.Cleanup.StopMetaLink();
         RefreshStatus();
     }
@@ -177,17 +201,20 @@ public partial class LauncherView : UserControl
         FlyHint.Visibility = dcs && !_launching ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private async void Fly(bool vr)
+    /// <summary>True while a Fly button (or the tray menu) is starting things.</summary>
+    public bool Launching => _launching;
+
+    // Also used by the tray menu. A question, if one is needed, shows in the window, so the window comes up for it.
+    public async void Fly(bool vr)
     {
+        if (_launching || Launch.IsRunning("DCS")) return;
         var runtime = Launch.ActiveVr();
         bool willStartIt = _settings.StartVrFirst && runtime?.Start != null;
         if (vr && !willStartIt && (runtime == null || Launch.VrReady(runtime) == false))
         {
-            var answer = MessageBox.Show(Window.GetWindow(this),
-                (runtime == null ? "No VR headset software is set up on this PC" : $"{runtime.Name} is not running") +
-                ", so DCS may open on the monitor instead of the headset.\n\nStart anyway?",
-                "Fly in VR", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (answer != MessageBoxResult.Yes) return;
+            (Window.GetWindow(this) as MainWindow)?.ShowFromTray();
+            if (!await MainWindow.Ask((runtime == null ? "No VR headset software is set up on this PC" : $"{runtime.Name} is not running") +
+                    ", so DCS may open on the monitor instead of the headset. Start anyway?", "Start anyway")) return;
         }
         _launching = true;
         RefreshStatus();

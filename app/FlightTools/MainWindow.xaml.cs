@@ -35,6 +35,7 @@ public partial class MainWindow : Window
         _store = store;
         BuildNav();
         StateChanged += OnStateChanged;
+        _tellTimer.Tick += (_, _) => HideMessage();
         Loaded += (_, _) => FitToScreen();
 
         // Ask Windows for its dark title bar so the window frame matches the black background.
@@ -64,6 +65,7 @@ public partial class MainWindow : Window
             if (_tracker.Current != null && (DateTime.Now - _lastPacket).TotalSeconds > 60
                 && System.Diagnostics.Process.GetProcessesByName("DCS").Length == 0)
                 _tracker.Flush();
+            TrayTick();
         };
         _watchdog.Start();
         Waypoints.WaypointMemory.Start();   // autosave waypoints per server
@@ -74,17 +76,23 @@ public partial class MainWindow : Window
         // The logbook key starts where it was left.
         LogKey.SetInstant(LogSwitch.Enabled);
         ShowLogKey();
-        LogKey.Toggled += on =>
+        LogKey.Toggled += SetLogging;
+
+        SetUpTray();
+    }
+
+    // The logbook key and the tray menu both switch logging here.
+    private void SetLogging(bool on)
+    {
+        LogSwitch.Enabled = on;
+        if (on) LogSwitch.PlayOn();
+        else
         {
-            LogSwitch.Enabled = on;
-            if (on) LogSwitch.PlayOn();
-            else
-            {
-                LogSwitch.PlayOff();
-                _tracker.Flush();        // keep what was flown up to now, then stop recording
-            }
-            ShowLogKey();
-        };
+            LogSwitch.PlayOff();
+            _tracker.Flush();        // keep what was flown up to now, then stop recording
+        }
+        ShowLogKey();
+        UpdateTray();
     }
 
     private void ShowLogKey() => LogKeyText.Text = LogSwitch.Enabled ? "Recording" : "Off";
@@ -105,7 +113,7 @@ public partial class MainWindow : Window
     {
         if (_sorties.Count == 0)
         {
-            MessageBox.Show(this, "There are no sorties to export yet.", "Export", MessageBoxButton.OK, MessageBoxImage.Information);
+            Tell("There are no sorties to export yet.");
             return;
         }
         var dlg = new Microsoft.Win32.SaveFileDialog
@@ -123,11 +131,11 @@ public partial class MainWindow : Window
             var all = _sorties.OrderBy(s => s.StartedAt).ToList();
             if (dlg.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase)) LogbookFile.ExportCsv(dlg.FileName, all);
             else LogbookFile.ExportJson(dlg.FileName, all);
-            MessageBox.Show(this, $"Exported {all.Count} sorties to\n{dlg.FileName}", "Export", MessageBoxButton.OK, MessageBoxImage.Information);
+            Tell($"Exported {all.Count} sorties to {dlg.FileName}");
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Could not export: " + ex.Message, "Export", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Tell("Could not export: " + ex.Message);
         }
     }
 
@@ -150,12 +158,11 @@ public partial class MainWindow : Window
             _sorties.Clear();
             foreach (var s in sorted) _sorties.Add(s);
             RefreshAll();
-            MessageBox.Show(this, $"Imported {added.Count} sorties." + (skipped > 0 ? $"\nSkipped {skipped} you already have." : ""),
-                "Import", MessageBoxButton.OK, MessageBoxImage.Information);
+            Tell($"Imported {added.Count} sorties." + (skipped > 0 ? $" Skipped {skipped} you already have." : ""));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Could not import that file: " + ex.Message, "Import", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Tell("Could not import that file: " + ex.Message);
         }
     }
 
@@ -185,12 +192,12 @@ public partial class MainWindow : Window
     }
 
     // Deleting asks first, then moves the sortie files to a "deleted" folder next to the sorties, so nothing is lost for good.
-    private void DeleteSelected()
+    private async void DeleteSelected()
     {
         var picked = SortieGrid.SelectedItems.Cast<Sortie>().ToList();
         if (picked.Count == 0)
         {
-            MessageBox.Show(this, "Select one or more sorties first (hold Ctrl or Shift to pick several).", "Delete", MessageBoxButton.OK, MessageBoxImage.Information);
+            Tell("Select one or more sorties first (hold Ctrl or Shift to pick several).");
             return;
         }
 
@@ -199,18 +206,16 @@ public partial class MainWindow : Window
         int kept = picked.Count - chosen.Count;
         if (chosen.Count == 0)
         {
-            MessageBox.Show(this, "Those sorties are starred, so they are protected.\n\nRemove the star first if you really want to delete them.", "Delete", MessageBoxButton.OK, MessageBoxImage.Information);
+            Tell("Those sorties are starred, so they are protected. Remove the star first if you really want to delete them.");
             return;
         }
 
         var what = chosen.Count == 1
             ? $"the {chosen[0].AircraftName} sortie from {chosen[0].DateText}"
             : $"{chosen.Count} sorties";
-        var note = kept > 0 ? $"\n\n{kept} starred {(kept == 1 ? "sortie is" : "sorties are")} protected and will stay." : "";
-        var answer = MessageBox.Show(this,
-            $"Delete {what}?{note}\n\nThey stop counting in your totals. The files are moved to the \"deleted\" folder next to your sorties, so they can be put back.",
-            "Delete sorties", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
-        if (answer != MessageBoxResult.Yes) return;
+        var note = kept > 0 ? $" {kept} starred {(kept == 1 ? "sortie is" : "sorties are")} protected and will stay." : "";
+        if (!await Ask($"Delete {what}?{note} They stop counting in your totals. The files are moved to the \"deleted\" folder next to your sorties, so they can be put back.",
+                "Delete", "Keep")) return;
 
         foreach (var s in chosen)
             if (_store.Delete(s)) _sorties.Remove(s);
@@ -387,6 +392,7 @@ public partial class MainWindow : Window
 
     private void ShowModule(string name, string blurb)
     {
+        HideMessage();   // a question belongs to the page it was asked on
         bool logbook = name == "Logbook";
         bool performance = name == "Performance";
         bool cleanup = name == "Cleanup";
@@ -628,6 +634,7 @@ public partial class MainWindow : Window
             var progress = new Progress<double>(p => UpdateText.Text = $"Downloading... {p:P0}");
             var err = await FlightTools.Launcher.SelfUpdate.DownloadAndRunAsync(_offer, progress);
             if (err != null) { UpdateText.Text = "Update stopped: " + err + "."; return; }
+            _exiting = true;   // the installer closes Flight Tools: the X-to-tray choice must not hold it open
             UpdateText.Text = "Checked and safe. The installer is starting; it closes Flight Tools and installs the new version.";
         }
         finally { UpdateButton.IsEnabled = true; }

@@ -4,6 +4,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- Only for the system tray icon (NotifyIcon); the window itself is WPF. -->
+    <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>FlightTools</AssemblyName>
@@ -18,6 +20,12 @@
 
   <ItemGroup>
     <Resource Include="Assets\FlightTools.ico" />
+  </ItemGroup>
+
+  <!-- Windows Forms is only used by name (System.Windows.Forms.NotifyIcon), so its names never clash with WPF's. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 
   <!-- The DCS scripts ship inside the exe, so the setup page installs exactly what was built (nothing downloaded). -->

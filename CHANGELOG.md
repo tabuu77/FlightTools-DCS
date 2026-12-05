@@ -3,6 +3,10 @@
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
 ## 5 Dec 2026
+- New: Flight Tools can live in the system tray. Under Window and tray on the Launcher tab, tick what you want: tray icon (its colour shows waiting, logging or logbook off), hide while DCS runs, X button hides to the tray, and start with Windows in the tray. Right-click the tray icon to start DCS in VR or 2D, switch logging, open Flight Tools or exit.
+- No more pop-up windows: questions and results now show in a bar at the top of the page, with the answer buttons right next to them.
+- Starting Flight Tools again now brings up the copy that is already running.
+- Mods & Config: what each mod switch did now shows right under the buttons, with the time.
 - Security: Restore my setup no longer brings back Launcher settings (program paths), so a shared backup can't make Start DCS run something else. The Launcher re-finds your programs on this PC.
 - Security: the Launcher only starts real programs on this PC (DCS must be bin\DCS.exe), with plain start options.
 - Security: install-folder mods ask for admin only when the DCS folder needs it (not for Steam or D:\DCS), refuse folder links, and never replace DCS's MissionScripting.lua.

@@ -43,6 +43,9 @@ if ($LASTEXITCODE -ne 0) { throw "publish failed" }
 $config = Get-Content (Join-Path $publish "FlightTools.runtimeconfig.json") -Raw | ConvertFrom-Json
 $runtime = ($config.runtimeOptions.includedFrameworks | Where-Object { $_.name -eq "Microsoft.NETCore.App" }).version
 if ($runtime -notmatch '^\d+\.\d+\.\d+$') { throw "Could not read the bundled .NET version ($runtime)" }
+# "+wf": this bundle also carries Windows Forms (for the tray icon). Bundles from before it did not, so a PC on one of
+# those gets the full installer once instead of the small update.
+$runtime = "$runtime+wf"
 Set-Content (Join-Path $publish "flighttools-runtime.txt") $runtime -Encoding ascii -NoNewline
 
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") |

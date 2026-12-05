@@ -29,27 +29,22 @@ public partial class CleanupView : UserControl
 
     private void Scan_Click(object sender, RoutedEventArgs e) => Scan();
 
-    private void Apply_Click(object sender, RoutedEventArgs e)
+    private async void Apply_Click(object sender, RoutedEventArgs e)
     {
         var chosen = _items.Where(i => i.Selected).ToList();
         if (chosen.Count == 0) { Status.Text = "Tick at least one item first."; return; }
-        var answer = MessageBox.Show(Window.GetWindow(this),
-            $"Turn off {chosen.Count} item{(chosen.Count == 1 ? "" : "s")}?\n\n" + string.Join("\n", chosen.Select(c => "  " + c.Title)) +
-            "\n\nWindows will ask for admin permission. Restore everything puts them all back.",
-            "Background cleanup", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (answer != MessageBoxResult.Yes) return;
+        if (!await MainWindow.Ask($"Turn off {chosen.Count} item{(chosen.Count == 1 ? "" : "s")}: " + string.Join(", ", chosen.Select(c => c.Title)) +
+                "? Windows will ask for admin permission. Restore everything puts them all back.", "Turn off")) return;
         var result = Cleanup.Apply(chosen);
         Scan();
         Status.Text = result;
     }
 
-    private void Restore_Click(object sender, RoutedEventArgs e)
+    private async void Restore_Click(object sender, RoutedEventArgs e)
     {
         var backup = Cleanup.LoadBackup();
-        var answer = MessageBox.Show(Window.GetWindow(this),
-            $"Put {backup.Count} item{(backup.Count == 1 ? "" : "s")} back the way they were before Flight Tools changed them?\n\nWindows will ask for admin permission.",
-            "Background cleanup", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (answer != MessageBoxResult.Yes) return;
+        if (!await MainWindow.Ask($"Put {backup.Count} item{(backup.Count == 1 ? "" : "s")} back the way they were before Flight Tools changed them? Windows will ask for admin permission.",
+                "Restore")) return;
         var result = Cleanup.Restore();
         Scan();
         Status.Text = result;

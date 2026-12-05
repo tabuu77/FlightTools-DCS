@@ -26,8 +26,9 @@
                             <ComboBox x:Name="DcsFolder" MinWidth="160" SelectionChanged="DcsFolder_Changed"/>
                         </StackPanel>
                     </DockPanel>
+                    <!-- What the last button did, right under the buttons so it is always in view -->
+                    <TextBlock x:Name="Status" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10"/>
                 </StackPanel>
-                <TextBlock x:Name="Status" DockPanel.Dock="Bottom" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0"/>
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>

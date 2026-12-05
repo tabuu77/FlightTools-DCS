@@ -52,6 +52,29 @@
                     <Button x:Name="RepairDcs" Style="{DynamicResource PresetButton}" Content="Repair DCS" Click="RepairDcs_Click"
                             ToolTip="Opens DCS's own repair tool, which checks every file and fixes broken ones."/>
                 </WrapPanel>
+
+                <!-- How the Flight Tools window behaves: the tray icon next to the clock, hiding while you fly, starting with Windows -->
+                <TextBlock Style="{DynamicResource Label}" Text="WINDOW AND TRAY" Margin="0,16,0,0"/>
+                <CheckBox x:Name="TrayIcon" Margin="0,4,0,0" Click="Tray_Click">
+                    <TextBlock TextWrapping="Wrap" Text="Show Flight Tools in the system tray"/>
+                </CheckBox>
+                <TextBlock FontSize="11.5" TextWrapping="Wrap" Margin="20,0,0,6"
+                           Text="A small icon next to the clock. Grey: waiting for DCS. Green: logging a flight. Red: logbook off. Right-click it to start DCS, switch logging, open Flight Tools or exit."/>
+                <CheckBox x:Name="HideWhileDcs" Margin="0,2,0,0" Click="Tray_Click">
+                    <TextBlock TextWrapping="Wrap" Text="Hide while DCS runs"/>
+                </CheckBox>
+                <TextBlock FontSize="11.5" TextWrapping="Wrap" Margin="20,0,0,6"
+                           Text="Goes to the tray when DCS starts and comes back when DCS closes. It keeps logging and keeps your CPU preset on DCS the whole time."/>
+                <CheckBox x:Name="CloseToTray" Margin="0,2,0,0" Click="Tray_Click">
+                    <TextBlock TextWrapping="Wrap" Text="X button hides to the tray"/>
+                </CheckBox>
+                <TextBlock FontSize="11.5" TextWrapping="Wrap" Margin="20,0,0,6"
+                           Text="The X at the top right hides Flight Tools instead of closing it. To quit, right-click the tray icon and pick Exit."/>
+                <CheckBox x:Name="StartWithWindows" Margin="0,2,0,0" Click="Tray_Click">
+                    <TextBlock TextWrapping="Wrap" Text="Start with Windows, in the tray"/>
+                </CheckBox>
+                <TextBlock FontSize="11.5" TextWrapping="Wrap" Margin="20,0,0,0"
+                           Text="Flight Tools starts hidden in the tray when you sign in to Windows, ready to log. No admin needed. Uninstalling Flight Tools removes this too."/>
             </StackPanel>
             </ScrollViewer>
         </Border>

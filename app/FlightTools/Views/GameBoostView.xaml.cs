@@ -101,12 +101,10 @@ public partial class GameBoostView : UserControl
         CacheSize.Text = folders.Count == 0 ? "None (DCS rebuilds them on start)" : $"{ShaderCache.SizeBytes() / 1048576.0:0.0} MB in {folders.Count} folder{(folders.Count == 1 ? "" : "s")}";
     }
 
-    private void ClearCache_Click(object sender, RoutedEventArgs e)
+    private async void ClearCache_Click(object sender, RoutedEventArgs e)
     {
-        var answer = MessageBox.Show(Window.GetWindow(this),
-            "Move DCS's shader caches (fxo and metashaders2 in Saved Games) to the Recycle Bin?\n\nDCS rebuilds them on its next start, so the first load will be slower.",
-            "Clear shader caches", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (answer != MessageBoxResult.Yes) return;
+        if (!await MainWindow.Ask("Move DCS's shader caches (fxo and metashaders2 in Saved Games) to the Recycle Bin? DCS rebuilds them on its next start, so the first load will be slower.",
+                "Clear caches")) return;
         CacheStatus.Text = ShaderCache.Clear();
         ShowCacheSize();
     }

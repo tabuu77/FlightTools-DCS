@@ -406,6 +406,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -441,9 +442,22 @@
         <!-- Main module tabs (Logbook, Kneeboard, ...), built in code. Wraps onto a second line when there are many. -->
         <WrapPanel x:Name="NavBar" Grid.Row="1" Margin="0,0,0,12"/>
 
+        <!-- The message bar: Flight Tools never opens pop-up windows. Questions ("Delete 3 sorties?") and results show
+             here, on the page, with the answer buttons next to them. Hidden when there is nothing to say. -->
+        <Border x:Name="MessageBar" Grid.Row="2" Visibility="Collapsed" Background="#1E1E1E" BorderBrush="#FFB000" BorderThickness="1"
+                CornerRadius="5" Padding="12,8" Margin="0,0,0,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button x:Name="MessageYes" Style="{StaticResource NeutralButton}" Content="Yes" Click="MessageYes_Click"/>
+                    <Button x:Name="MessageNo" Style="{StaticResource NeutralButton}" Content="Cancel" Click="MessageNo_Click" Margin="0"/>
+                </StackPanel>
+                <TextBlock x:Name="MessageText" Foreground="{StaticResource OnDark}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
         <!-- Every page sits in ScaleToFit: on a big window the panels stretch to fill it, on a small one the whole page
              shrinks together, so nothing is ever cut off at the bottom or the right. -->
-        <controls:ScaleToFit Grid.Row="2" DesignWidth="1250" DesignHeight="720" ClipToBounds="True">
+        <controls:ScaleToFit Grid.Row="3" DesignWidth="1250" DesignHeight="720" ClipToBounds="True">
         <Grid>
 
         <!-- Everything below belongs to the Logbook module -->

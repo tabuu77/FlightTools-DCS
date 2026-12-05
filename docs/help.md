@@ -133,6 +133,15 @@ They tell your computer to pay more attention to DCS. Start DCS first, then clic
 ## My Quest won't connect!
 Press **Force-close Meta Link**, then open the Meta Horizon Link app again.
 
+## Can Flight Tools get out of the way while I fly?
+Yes. Under **Window and tray** on the Launcher tab:
+- **Show Flight Tools in the system tray:** a small icon next to the clock. Grey means waiting for DCS, green means logging a flight, red means the logbook is off. Right-click it to start DCS, switch logging, open Flight Tools or exit.
+- **Hide while DCS runs:** Flight Tools goes to the tray when DCS starts and comes back when DCS closes. It keeps logging the whole time.
+- **X button hides to the tray:** the X hides Flight Tools instead of closing it. Exit is in the tray icon's menu.
+- **Start with Windows, in the tray:** Flight Tools is ready before you even start DCS.
+
+Keep Flight Tools running while you fly: it does the logging and keeps your CPU preset on DCS.
+
 # Waypoints
 
 ## What is it?

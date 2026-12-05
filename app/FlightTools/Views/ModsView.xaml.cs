@@ -110,34 +110,38 @@ public partial class ModsView : UserControl
     private void Toggle_Click(object sender, RoutedEventArgs e)
     {
         if (_mods == null || (sender as FrameworkElement)?.DataContext is not ModRow row) return;
-        Status.Text = row.Mod.On ? _mods.TurnOff(row.Name) : _mods.TurnOn(row.Name);
+        Report(row.Mod.On ? _mods.TurnOff(row.Name) : _mods.TurnOn(row.Name));
         Refresh();
     }
 
     private void Where_Click(object sender, RoutedEventArgs e)
     {
         if (_mods == null || (sender as FrameworkElement)?.DataContext is not ModRow row) return;
-        Status.Text = _mods.SetLocation(row.Name, install: !row.Mod.InInstall);
+        Report(_mods.SetLocation(row.Name, install: !row.Mod.InInstall));
         Refresh();
     }
 
     private void Reapply_Click(object sender, RoutedEventArgs e)
     {
         if (_mods == null || (sender as FrameworkElement)?.DataContext is not ModRow row) return;
-        Status.Text = InstallMods.Run("modapply", row.Name);
+        Report(InstallMods.Run("modapply", row.Name));
         Refresh();
     }
 
-    private void Remove_Click(object sender, RoutedEventArgs e)
+    private async void Remove_Click(object sender, RoutedEventArgs e)
     {
         if (_mods == null || (sender as FrameworkElement)?.DataContext is not ModRow row) return;
-        var answer = MessageBox.Show(Window.GetWindow(this),
-            $"Remove \"{row.Name}\" from Flight Tools?\n\nIf it is on, it is switched off first (its files come out of DCS). Flight Tools' copy goes to the Recycle Bin.",
-            "Mods", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (answer != MessageBoxResult.Yes) return;
-        Status.Text = _mods.Remove(row.Name);
+        if (!await MainWindow.Ask($"Remove \"{row.Name}\" from Flight Tools? If it is on, it is switched off first (its files come out of DCS). Flight Tools' copy goes to the Recycle Bin.",
+                "Remove")) return;
+        if (_mods == null) return;
+        Report(_mods.Remove(row.Name));
         Refresh();
     }
+
+    // Every switch says what happened, also when the admin step sent nothing back.
+    private void Report(string? result) => Status.Text = string.IsNullOrWhiteSpace(result)
+        ? $"{DateTime.Now:HH:mm}: finished, but no report came back. The list below shows the mod's state now."
+        : $"{DateTime.Now:HH:mm}: {result}";
 
     // ---------------------------------------------------------------- Back up / Restore my setup
 
@@ -152,8 +156,8 @@ public partial class ModsView : UserControl
         };
         if (dlg.ShowDialog() != true) return;
         if (SetupBackup.OnWindowsDrive(dlg.FileName) &&
-            MessageBox.Show("This is on your Windows drive, which a Windows reinstall wipes. Save it here anyway?\n\nA USB stick or another drive is safer.",
-                "Back up my setup", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            !await MainWindow.Ask("This is on your Windows drive, which a Windows reinstall wipes. Save it here anyway? A USB stick or another drive is safer.",
+                "Save here")) return;
         BackupStatus.Text = "Backing up...";
         IsEnabled = false;
         try { BackupStatus.Text = await Task.Run(() => SetupBackup.Create(dlg.FileName, includeFlightTools: true)); }
@@ -169,13 +173,13 @@ public partial class ModsView : UserControl
         if (m == null) { BackupStatus.Text = "That file is not a Flight Tools setup backup."; return; }
         var (map, missing) = SetupBackup.MatchDevices(m.Devices);
         int same = m.Devices.Count - map.Count - missing.Count;
-        var text = $"Restore your setup from {m.Created:d MMM yyyy HH:mm}?\n\n" +
+        var text = $"Restore your setup from {m.Created:d MMM yyyy HH:mm}? " +
                    $"Controllers: {m.Devices.Count} in the backup. {same + map.Count} found on this PC" +
                    (map.Count > 0 ? $" ({map.Count} with a new ID, which Flight Tools fixes)" : "") + "." +
-                   (missing.Count > 0 ? $"\nNot plugged in or not found: {string.Join(", ", missing)}. Their bindings are restored but won't work until they match. Plug them in first if you can." : "") +
-                   "\n\nYour current controls and settings are moved to a FlightTools-before-restore folder first, so nothing is lost." +
-                   "\nOnly restore backups you made yourself or got from someone you trust: DCS reads the settings files in a backup as code.";
-        if (MessageBox.Show(text, "Restore my setup", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                   (missing.Count > 0 ? $" Not plugged in or not found: {string.Join(", ", missing)}. Their bindings are restored but won't work until they match. Plug them in first if you can." : "") +
+                   " Your current controls and settings are moved to a FlightTools-before-restore folder first, so nothing is lost." +
+                   " Only restore backups you made yourself or got from someone you trust: DCS reads the settings files in a backup as code.";
+        if (!await MainWindow.Ask(text, "Restore")) return;
         BackupStatus.Text = "Restoring...";
         IsEnabled = false;
         try { BackupStatus.Text = await Task.Run(() => SetupBackup.Restore(dlg.FileName, includeFlightTools: true)); }

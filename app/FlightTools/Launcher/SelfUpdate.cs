@@ -149,7 +149,8 @@ public static class SelfUpdate
     // flighttools-runtime.txt next to the exe; the small update refuses to install without a matching one too).
     private static bool SameRuntime(string? runtime)
     {
-        if (runtime == null || !Version.TryParse(runtime, out var want)) return false;
+        // "10.0.1+wf": the .NET version, plus "+wf" when the bundle includes Windows Forms (the tray icon).
+        if (runtime == null || !runtime.EndsWith("+wf", StringComparison.Ordinal) || !Version.TryParse(runtime[..^3], out var want)) return false;
         var now = Environment.Version;
         if (now.Major != want.Major || now.Minor != want.Minor || now.Build != want.Build) return false;
         try { return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "flighttools-runtime.txt")).Trim() == runtime; }

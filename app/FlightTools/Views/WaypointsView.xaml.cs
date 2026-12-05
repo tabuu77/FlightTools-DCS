@@ -129,20 +129,21 @@ public partial class WaypointsView : UserControl
 
     private void Grab_Click(object sender, RoutedEventArgs e) => Send("grab", "Asked DCS to mark the spot in the middle of the F10 map.");
     private void Undo_Click(object sender, RoutedEventArgs e) => EditList(list => { if (list.Count > 0) list.RemoveAt(list.Count - 1); }, "Removed the last point.");
-    private void Clear_Click(object sender, RoutedEventArgs e)
+    private async void Clear_Click(object sender, RoutedEventArgs e)
     {
         if (_rows.Count == 0) return;
-        if (MessageBox.Show(Window.GetWindow(this), $"Remove all {_rows.Count} points from the list?", "Flight Tools",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (!await MainWindow.Ask($"Remove all {_rows.Count} points from the list?", "Remove all")) return;
         EditList(list => list.Clear(), "List cleared.");
     }
     private void Stop_Click(object sender, RoutedEventArgs e) => Send("stop", "Asked DCS to stop typing.");
 
-    private void Route_Click(object sender, RoutedEventArgs e)
+    private async void Route_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show(Window.GetWindow(this),
-                "Chinook: this erases the current flight plan and builds a new one from your points.\nA-10C/C II: this adds your points as new waypoints.\nF-16C: this overwrites steerpoints from 1 upward.\nAH-64D: this replaces waypoints from W01 upward.\nF/A-18C: this overwrites the waypoints after your selected one.\nF-15E: this overwrites steerpoints from 1A upward.\nC-130J: this replaces route 1, starting from where you are.\nOH-58D: this overwrites waypoints from 1W upward.\nWant your home field in the route? Mark it first.\n\nGo ahead?",
-                "Flight Tools", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (!await MainWindow.Ask(
+                "Build the route? Chinook: erases the current flight plan and builds a new one. A-10C/C II: adds your points as new waypoints. " +
+                "F-16C: overwrites steerpoints from 1 up. AH-64D: replaces waypoints from W01 up. F/A-18C: overwrites the waypoints after your selected one. " +
+                "F-15E: overwrites steerpoints from 1A up. C-130J: replaces route 1, starting from where you are. OH-58D: overwrites waypoints from 1W up. " +
+                "Want your home field in the route? Mark it first.", "Build route")) return;
         Send("route", "Asked DCS to store the points and build the route. Keep your hands off the CDU until it says Done.");
     }
 
@@ -281,20 +282,18 @@ public partial class WaypointsView : UserControl
         NoSaved.Visibility = sets.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void LoadSet_Click(object sender, RoutedEventArgs e)
+    private async void LoadSet_Click(object sender, RoutedEventArgs e)
     {
         if (_dcs == null || (sender as FrameworkElement)?.Tag is not SavedSet set) return;
         if (_dirty) { Status.Text = "Save or undo your changes to the list first (Save changes)."; return; }
-        if (_rows.Count > 0 && MessageBox.Show(Window.GetWindow(this), $"Replace the {_rows.Count} points in the list with the {set.Points.Count} saved for {set.ServerText}?",
-                "Flight Tools", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (_rows.Count > 0 && !await MainWindow.Ask($"Replace the {_rows.Count} points in the list with the {set.Points.Count} saved for {set.ServerText}?", "Replace")) return;
         EditList(list => { list.Clear(); list.AddRange(set.Points); }, $"Loaded {set.Points.Count} points for {set.ServerText}. Press Route in the cockpit to enter them.");
     }
 
-    private void DeleteSet_Click(object sender, RoutedEventArgs e)
+    private async void DeleteSet_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is not SavedSet set) return;
-        if (MessageBox.Show(Window.GetWindow(this), $"Forget the saved points for {set.ServerText} ({set.Details})?", "Flight Tools",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (!await MainWindow.Ask($"Forget the saved points for {set.ServerText} ({set.Details})?", "Forget")) return;
         try { WaypointMemory.Delete(set); Status.Text = "Deleted."; }
         catch (Exception ex) { Status.Text = "Could not delete it: " + ex.Message; }
         LoadSaved();

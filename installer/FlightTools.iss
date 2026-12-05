@@ -65,6 +65,10 @@ Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\Flight Tools"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 #endif
 
+[Registry]
+; "Start with Windows" (a tick box in the app) adds this per-user entry; uninstalling takes it out again.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "FlightTools"; Flags: dontcreatekey uninsdeletevalue
+
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Start Flight Tools now"; Flags: nowait postinstall skipifsilent runasoriginaluser
 

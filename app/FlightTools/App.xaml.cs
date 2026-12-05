@@ -113,11 +113,11 @@ public partial class App : Application
 
     private static async void OfferDcsScripts()
     {
-        if (!await MainWindow.Ask("Welcome! Flight Tools found DCS on this PC. The Logbook and the FPS readings need two small Flight Tools scripts in DCS's Saved Games folder, " +
+        if (!await FlightTools.MainWindow.Ask("Welcome! Flight Tools found DCS on this PC. The Logbook and the FPS readings need two small Flight Tools scripts in DCS's Saved Games folder, " +
                 "plus one line in Export.lua (backed up first; lines from SRS, TheWay and other tools are left as they are). They only send flight data to this PC. " +
                 "Set that up now? It is removed again when you uninstall Flight Tools.", "Set up", "Not now")) return;
         foreach (var f in Setup.DcsScripts.Folders()) Setup.DcsScripts.Install(f.Path);
-        MainWindow.Tell("Done. Start DCS (or restart it if it is open) and Flight Tools will start logging.");
+        FlightTools.MainWindow.Tell("Done. Start DCS (or restart it if it is open) and Flight Tools will start logging.");
     }
 
     private static Mutex? _single;

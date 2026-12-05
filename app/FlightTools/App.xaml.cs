@@ -79,7 +79,7 @@ public partial class App : Application
 
         // --tray: started with Windows, so stay hidden in the tray (only when the tray icon is on).
         bool startHidden = e.Args.Contains("--tray") && Tray.TraySettings.Current.TrayIcon;
-        Tray.TraySettings.Current.ApplyStartWithWindows();   // keeps the Run entry pointing at this copy
+        if (!test) Tray.TraySettings.Current.ApplyStartWithWindows();   // keeps the Run entry pointing at this copy (never a test copy)
         var store = new Store(storeDir);
         var window = new MainWindow(store);
 

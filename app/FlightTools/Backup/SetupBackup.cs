@@ -15,7 +15,7 @@ namespace FlightTools.Backup;
 //   DCS\<DCS or DCS.openbeta>\Config\Input\...   all bindings: <device> {GUID}.diff.lua files, modifiers.lua, disabled.lua
 //   DCS\<...>\Config\options.lua, Config\autoexec.cfg, Config\View\...
 //   DCS\<...>\InputUserProfiles\..., InputCommands\..., Kneeboard\...
-//   FlightTools\sorties\..., FlightTools\launcher.json, FlightTools\logging-off.txt   (optional: logbook + app settings)
+//   FlightTools\sorties\..., FlightTools\logging-off.txt   (optional: logbook; never launcher.json, see AppFiles)
 //   manifest.json   what is inside, plus the device map below
 //
 // Why the device map: DCS names each stick's binding file after the stick's DirectInput GUID, and Windows hands out
@@ -58,7 +58,8 @@ public static class SetupBackup
     private static readonly string[] DcsFiles = { @"Config\options.lua" };
     // Inside %LOCALAPPDATA%\FlightTools.
     private static readonly string[] AppDirs = { "sorties" };
-    private static readonly string[] AppFiles = { "launcher.json", "logging-off.txt" };
+    // launcher.json is left out on purpose: it holds program paths that Start DCS runs, and backups get shared.
+    private static readonly string[] AppFiles = { "logging-off.txt" };
 
     private const int MaxEntries = 50_000;
     private const long MaxTotal = 2L * 1024 * 1024 * 1024, MaxFile = 200L * 1024 * 1024;
@@ -295,7 +296,7 @@ public static class SetupBackup
                 report.Add($"Put back {name} into {dest}. What it replaced is in {keep}.");
             }
 
-            // 4. Flight Tools' own data (logbook, launcher settings).
+            // 4. Flight Tools' own data (logbook; never launcher.json).
             if (includeFlightTools && manifest.FlightToolsData && Directory.Exists(Path.Combine(staging, "FlightTools")))
             {
                 CopyOver(Path.Combine(staging, "FlightTools"), AppData, Path.Combine(AppData, "before-restore-" + stamp), keepExistingSorties: true);

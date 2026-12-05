@@ -36,7 +36,7 @@ Free code signing for Windows releases is provided by [SignPath.io](https://abou
 - Committers and reviewers: tabuu77
 - Approvers: tabuu77
 
-Every release is built automatically by GitHub Actions from this repository and approved by hand before it is signed.
+Every release is built by GitHub Actions from this repository and waits for the maintainer's approval (a required reviewer on the "production" environment) before it is published.
 
 ## Building
 

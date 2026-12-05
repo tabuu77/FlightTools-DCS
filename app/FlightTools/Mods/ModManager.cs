@@ -239,7 +239,7 @@ public sealed class ModManager
         if (mod.On) return $"\"{name}\" is already on.";
         if (mod.InInstall)
         {
-            var result = Tuning.Cleanup.RunModInstall("modapply", name);
+            var result = InstallMods.Run("modapply", name);
             if (result.StartsWith("Done", StringComparison.Ordinal)) MarkOn(name, true);
             return result;
         }
@@ -283,7 +283,7 @@ public sealed class ModManager
         if (!mod.On) return $"\"{name}\" is already off.";
         if (mod.InInstall)
         {
-            var result = Tuning.Cleanup.RunModInstall("modremove", name);
+            var result = InstallMods.Run("modremove", name);
             if (result.StartsWith("Done", StringComparison.Ordinal)) { MarkOn(name, false); return $"\"{name}\" is off. " + result[5..].Trim(); }
             return result;
         }

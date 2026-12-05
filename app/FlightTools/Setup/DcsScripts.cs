@@ -170,7 +170,7 @@ public static class DcsScripts
             if (System.Diagnostics.Process.GetProcessesByName("DCS").Length > 0)
                 return "Close DCS first.";
             var export = System.IO.Path.Combine(dir, "Scripts", "Export.lua");
-            if (File.Exists(export))
+            if (File.Exists(export) && !Linked(export))
             {
                 var text = File.ReadAllText(export);
                 if (text.Contains(Marker, StringComparison.Ordinal))
@@ -184,11 +184,25 @@ public static class DcsScripts
             foreach (var (_, rel) in Files)
             {
                 var path = System.IO.Path.Combine(dir, rel);
-                if (File.Exists(path)) FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                if (File.Exists(path) && !Linked(path)) FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
             }
             return $"Removed from {System.IO.Path.GetFileName(dir)} (our files are in the Recycle Bin).";
         }
         catch (Exception ex) { return $"Could not remove from {System.IO.Path.GetFileName(dir)}: {ex.Message}"; }
+    }
+
+    // The uninstaller runs this with admin rights inside your own folders, so a file, or any folder between it and
+    // Saved Games, that is a link (which could point somewhere else on the PC) is left alone.
+    private static bool Linked(string path)
+    {
+        try
+        {
+            var stop = System.IO.Path.GetFullPath(SavedGames()).TrimEnd('\\');
+            for (var p = System.IO.Path.GetFullPath(path); p != null && p.Length > stop.Length; p = System.IO.Path.GetDirectoryName(p))
+                if ((File.GetAttributes(p) & FileAttributes.ReparsePoint) != 0) return true;
+            return false;
+        }
+        catch (Exception) { return true; }
     }
 
     // One backup per change, next to the file: Export.lua.flighttools-20261121-154500.bak

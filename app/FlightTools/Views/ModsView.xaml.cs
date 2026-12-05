@@ -124,7 +124,7 @@ public partial class ModsView : UserControl
     private void Reapply_Click(object sender, RoutedEventArgs e)
     {
         if (_mods == null || (sender as FrameworkElement)?.DataContext is not ModRow row) return;
-        Status.Text = Tuning.Cleanup.RunModInstall("modapply", row.Name);
+        Status.Text = InstallMods.Run("modapply", row.Name);
         Refresh();
     }
 
@@ -174,7 +174,7 @@ public partial class ModsView : UserControl
                    (map.Count > 0 ? $" ({map.Count} with a new ID, which Flight Tools fixes)" : "") + "." +
                    (missing.Count > 0 ? $"\nNot plugged in or not found: {string.Join(", ", missing)}. Their bindings are restored but won't work until they match. Plug them in first if you can." : "") +
                    "\n\nYour current controls and settings are moved to a FlightTools-before-restore folder first, so nothing is lost." +
-                   "\nOnly restore backups you made yourself.";
+                   "\nOnly restore backups you made yourself or got from someone you trust: DCS reads the settings files in a backup as code.";
         if (MessageBox.Show(text, "Restore my setup", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         BackupStatus.Text = "Restoring...";
         IsEnabled = false;

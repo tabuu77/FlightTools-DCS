@@ -59,7 +59,13 @@ public static class Launch
         try { if (File.Exists(File_)) s = JsonSerializer.Deserialize<LaunchSettings>(File.ReadAllText(File_)); }
         catch (Exception) { }
         s ??= new LaunchSettings();
-        if (string.IsNullOrEmpty(s.DcsPath) || !File.Exists(s.DcsPath)) s.DcsPath = FindDcs() ?? "";
+        // The settings file is just a file, so it is checked like one from a stranger: DCS must be a DCS.exe in a bin
+        // folder on this PC, its options plain DCS switches, and every companion a local .exe that exists.
+        if (!LooksLikeDcs(s.DcsPath)) s.DcsPath = FindDcs() ?? "";
+        var defaults = new LaunchSettings();
+        if (!SafeArgs(s.VrArgs)) s.VrArgs = defaults.VrArgs;
+        if (!SafeArgs(s.FlatArgs)) s.FlatArgs = defaults.FlatArgs;
+        s.Apps = (s.Apps ?? new()).Where(a => a != null && LocalExe(a.Path) && SafeArgs(a.Args)).ToList();
         // Programs installed since last time join the list (unticked, so nothing new starts without you choosing it).
         bool first = s.Apps.Count == 0;
         foreach (var known in Known())
@@ -70,6 +76,24 @@ public static class Launch
             }
         return s;
     }
+
+    // A local program: a full path on a drive of this PC (not a network share or a link to a website), ending .exe.
+    // (Not required to exist: a companion on an unplugged drive stays in the list and is simply skipped.)
+    public static bool LocalExe(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || path.Length > 260 || path.StartsWith(@"\\")) return false;
+        if (!System.Text.RegularExpressions.Regex.IsMatch(path, @"^[A-Za-z]:\\")) return false;
+        return path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static bool LooksLikeDcs(string? path) =>
+        LocalExe(path) && File.Exists(path) && System.IO.Path.GetFileName(path!).Equals("DCS.exe", StringComparison.OrdinalIgnoreCase)
+        && System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path!) ?? "") is var bin
+        && (bin.Equals("bin", StringComparison.OrdinalIgnoreCase) || bin.Equals("bin-mt", StringComparison.OrdinalIgnoreCase));
+
+    // Start options: switches and plain words only (no quotes, pipes, redirects or other command-line tricks).
+    public static bool SafeArgs(string? args) =>
+        args == null || (args.Length <= 300 && System.Text.RegularExpressions.Regex.IsMatch(args, @"^[A-Za-z0-9 _\-=.:/]*$"));
 
     public static void Save(LaunchSettings s)
     {
@@ -332,6 +356,8 @@ public static class Launch
 
     public static string? Start(string path, string args)
     {
+        if (!(LocalExe(path) || System.Text.RegularExpressions.Regex.IsMatch(path ?? "", @"^steam://rungameid/\d+$")) || !SafeArgs(args))
+            return "refused: not a program on this PC";
         try
         {
             var psi = new ProcessStartInfo(path, args) { UseShellExecute = true };

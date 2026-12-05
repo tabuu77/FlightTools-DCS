@@ -96,6 +96,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: windows
     environment: production
+    permissions:
+      contents: write     # only to post the release note with the SHA-256 below (a second place to check a download)
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -165,6 +167,21 @@ jobs:
           ssh $OPTS -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'bash ~/dcsflighttools_updates/publish-update.sh publish'
           # Serve the lanes from the downloads site (safe to repeat; skipped until that site exists in hPanel).
           ssh $OPTS -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" '[ -d ~/domains/downloads.openhangar.net/public_html ] && bash ~/dcsflighttools_updates/publish-update.sh link ~/domains/downloads.openhangar.net/public_html || echo "::warning::downloads.openhangar.net site not found; updates are published but not served yet."'
+
+      - name: Post the SHA-256 on GitHub Releases
+        if: steps.sign.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Download: https://downloads.openhangar.net/dcs-flight-tools/"
+            echo
+            echo "SHA-256 of this version's installers (compare with the download page and with Get-FileHash):"
+            echo
+            jq -r '[.full, .small] | map(select(. != null)) | .[] | "- \(.file): `\(.sha256)`"' out/latest.json
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Flight Tools $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
 
       - name: Remove keys
         if: always()

@@ -9,6 +9,7 @@
 //   * The sender's address is NOT stored with the message.
 declare(strict_types=1);
 
+header_remove('X-Powered-By');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -64,7 +65,27 @@ if ($lock === false || !flock($lock, LOCK_EX)) answer(503, ['ok' => false, 'erro
 
 $saltFile = $dir . '/.salt';
 if (!is_file($saltFile)) { file_put_contents($saltFile, bin2hex(random_bytes(32))); chmod($saltFile, 0600); }
-$ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
+// The CF-Connecting-IP header is believed only when the request really came through Cloudflare; anyone who reaches
+// the server directly could write any address there and pose as many senders.
+function in_cidr(string $ip, string $cidr): bool
+{
+    [$net, $bits] = explode('/', $cidr);
+    $a = @inet_pton($ip); $b = @inet_pton($net);
+    if ($a === false || $b === false || strlen($a) !== strlen($b)) return false;
+    $bits = (int)$bits; $bytes = intdiv($bits, 8); $rest = $bits % 8;
+    if (substr($a, 0, $bytes) !== substr($b, 0, $bytes)) return false;
+    if ($rest === 0) return true;
+    $mask = chr((0xFF << (8 - $rest)) & 0xFF);
+    return (($a[$bytes] & $mask) === ($b[$bytes] & $mask));
+}
+const CLOUDFLARE = ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',
+    '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14',
+    '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+    '2a06:98c0::/29', '2c0f:f248::/32'];
+$peer = $_SERVER['REMOTE_ADDR'] ?? '';
+$viaCloudflare = false;
+foreach (CLOUDFLARE as $range) if (in_cidr($peer, $range)) { $viaCloudflare = true; break; }
+$ip = ($viaCloudflare && filter_var($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '', FILTER_VALIDATE_IP)) ? $_SERVER['HTTP_CF_CONNECTING_IP'] : $peer;
 $who = substr(hash_hmac('sha256', $ip, (string)file_get_contents($saltFile)), 0, 16);
 
 $rateFile = $dir . '/.rate.json';

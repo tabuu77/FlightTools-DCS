@@ -2,6 +2,13 @@
 <!-- Shown on the app's Update notes tab. Newest first. Add a line under the top date for every change that ships;
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
+## 5 Dec 2026
+- Security: Restore my setup no longer brings back Launcher settings (program paths), so a shared backup can't make Start DCS run something else. The Launcher re-finds your programs on this PC.
+- Security: the Launcher only starts real programs on this PC (DCS must be bin\DCS.exe), with plain start options.
+- Security: install-folder mods ask for admin only when the DCS folder needs it (not for Steam or D:\DCS), refuse folder links, and never replace DCS's MissionScripting.lua.
+- Security: logbook entries with an odd ID are skipped, so a file can't be written outside the logbook.
+- Security: uninstalling leaves alone any linked folder in Saved Games.
+
 ## 3 Dec 2026
 - Mods & Config: new Back up my setup / Restore my setup. One file holds your DCS controls for every aircraft (modifiers too), options, views, kneeboards and logbook. On a new computer or after a Windows reinstall, Restore gives your sticks their new IDs by itself. New, so keep your backup file until you have checked your controls in DCS.
 - Help!: how to back up and restore your setup.

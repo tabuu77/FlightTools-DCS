@@ -21,6 +21,7 @@ public sealed class Store
     public bool Save(Sortie s)
     {
         if (s.IsTrivial) return false;
+        if (!SafeId(s.Id)) throw new InvalidOperationException("Sortie ID refused.");
         var name = $"{s.StartedAt:yyyyMMdd-HHmmss}-{s.Id}.json";
         var tmp = Path.Combine(Directory, name + ".tmp");
         File.WriteAllText(tmp, JsonSerializer.Serialize(s, Json));
@@ -31,6 +32,7 @@ public sealed class Store
     // Rewrites an existing sortie (for example after it is starred). Unlike Save it never skips a sortie as trivial.
     public void Update(Sortie s)
     {
+        if (!SafeId(s.Id)) throw new InvalidOperationException("Sortie ID refused.");
         var name = $"{s.StartedAt:yyyyMMdd-HHmmss}-{s.Id}.json";
         var tmp = Path.Combine(Directory, name + ".tmp");
         File.WriteAllText(tmp, JsonSerializer.Serialize(s, Json));
@@ -40,6 +42,7 @@ public sealed class Store
     // "Deleting" moves the file to a sibling folder named "deleted", so a mistake can be undone by moving it back.
     public bool Delete(Sortie s)
     {
+        if (!SafeId(s.Id)) return false;
         var trash = Path.Combine(Path.GetDirectoryName(Directory.TrimEnd('\\'))!, "deleted");
         System.IO.Directory.CreateDirectory(trash);
         foreach (var file in System.IO.Directory.EnumerateFiles(Directory, $"*-{s.Id}.json"))
@@ -50,6 +53,8 @@ public sealed class Store
         return false;
     }
 
+    private static bool SafeId(string? id) => id != null && System.Text.RegularExpressions.Regex.IsMatch(id, "^[A-Za-z0-9]{1,32}$");
+
     public List<Sortie> LoadAll()
     {
         var list = new List<Sortie>();
@@ -58,7 +63,9 @@ public sealed class Store
             try
             {
                 var s = JsonSerializer.Deserialize<Sortie>(File.ReadAllText(file), Json);
-                if (s != null) list.Add(s);
+                // The ID becomes part of a file name when a sortie is saved again, so an odd one (from a restored or
+                // hand-edited file) is skipped rather than allowed to point outside the logbook folder.
+                if (s != null && SafeId(s.Id)) list.Add(s);
             }
             catch (JsonException) { /* skip a damaged file rather than fail to open */ }
         }

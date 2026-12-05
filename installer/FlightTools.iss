@@ -66,7 +66,7 @@ Name: "{autodesktop}\Flight Tools"; Filename: "{app}\{#AppExe}"; Tasks: desktopi
 #endif
 
 [Registry]
-; "Start with Windows" (a tick box in the app) adds this per-user entry; uninstalling takes it out again.
+; 0.4.4 had a "Start with Windows" tick box; uninstalling takes out any entry it left behind.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "FlightTools"; Flags: dontcreatekey uninsdeletevalue
 
 [Run]

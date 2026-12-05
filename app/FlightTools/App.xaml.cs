@@ -77,9 +77,7 @@ public partial class App : Application
             return;
         }
 
-        // --tray: started with Windows, so stay hidden in the tray (only when the tray icon is on).
-        bool startHidden = e.Args.Contains("--tray") && Tray.TraySettings.Current.TrayIcon;
-        if (!test) Tray.TraySettings.Current.ApplyStartWithWindows();   // keeps the Run entry pointing at this copy (never a test copy)
+        if (!test) Tray.TraySettings.RemoveOldStartWithWindows();
         var store = new Store(storeDir);
         var window = new MainWindow(store);
 
@@ -88,10 +86,10 @@ public partial class App : Application
         if (replay != null)
             window.ImportReplay(replay);
 
-        if (!startHidden) window.Show();
+        window.Show();
 
         // First start on a PC with DCS: offer, on the page, to put our scripts into DCS (asked once; the setup page has it after).
-        if (!startHidden && replay == null && storeDir == null && Setup.DcsScripts.ShouldAsk())
+        if (replay == null && storeDir == null && Setup.DcsScripts.ShouldAsk())
         {
             Setup.DcsScripts.MarkAsked();
             OfferDcsScripts();

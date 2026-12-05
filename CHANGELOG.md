@@ -3,6 +3,7 @@
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
 ## 5 Dec 2026
+- Removed the Start with Windows tick box. Flight Tools takes out the startup entry if you had ticked it.
 - New: Flight Tools can live in the system tray. Under Window and tray on the Launcher tab, tick what you want: tray icon (its colour shows waiting, logging or logbook off), hide while DCS runs, X button hides to the tray, and start with Windows in the tray. Right-click the tray icon to start DCS in VR or 2D, switch logging, open Flight Tools or exit.
 - No more pop-up windows: questions and results now show in a bar at the top of the page, with the answer buttons right next to them.
 - Starting Flight Tools again now brings up the copy that is already running.

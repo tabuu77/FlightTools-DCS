@@ -114,9 +114,8 @@ public partial class LauncherView : UserControl
         TrayIcon.IsChecked = t.TrayIcon;
         HideWhileDcs.IsChecked = t.HideWhileDcs;
         CloseToTray.IsChecked = t.CloseToTray;
-        StartWithWindows.IsChecked = t.StartWithWindows;
-        // Close to tray and Start in tray need the icon to get the window back.
-        CloseToTray.IsEnabled = StartWithWindows.IsEnabled = t.TrayIcon;
+        // Close to tray needs the icon to get the window back.
+        CloseToTray.IsEnabled = t.TrayIcon;
     }
 
     private void Tray_Click(object sender, RoutedEventArgs e)
@@ -125,7 +124,6 @@ public partial class LauncherView : UserControl
         t.TrayIcon = TrayIcon.IsChecked == true;
         t.HideWhileDcs = HideWhileDcs.IsChecked == true;
         t.CloseToTray = CloseToTray.IsChecked == true && t.TrayIcon;
-        t.StartWithWindows = StartWithWindows.IsChecked == true && t.TrayIcon;
         t.Save();
         ShowTrayOptions();
     }

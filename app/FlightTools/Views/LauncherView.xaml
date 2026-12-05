@@ -68,13 +68,8 @@
                 <CheckBox x:Name="CloseToTray" Margin="0,2,0,0" Click="Tray_Click">
                     <TextBlock TextWrapping="Wrap" Text="X button hides to the tray"/>
                 </CheckBox>
-                <TextBlock FontSize="11.5" TextWrapping="Wrap" Margin="20,0,0,6"
-                           Text="The X at the top right hides Flight Tools instead of closing it. To quit, right-click the tray icon and pick Exit."/>
-                <CheckBox x:Name="StartWithWindows" Margin="0,2,0,0" Click="Tray_Click">
-                    <TextBlock TextWrapping="Wrap" Text="Start with Windows, in the tray"/>
-                </CheckBox>
                 <TextBlock FontSize="11.5" TextWrapping="Wrap" Margin="20,0,0,0"
-                           Text="Flight Tools starts hidden in the tray when you sign in to Windows, ready to log. No admin needed. Uninstalling Flight Tools removes this too."/>
+                           Text="The X at the top right hides Flight Tools instead of closing it. To quit, right-click the tray icon and pick Exit."/>
             </StackPanel>
             </ScrollViewer>
         </Border>

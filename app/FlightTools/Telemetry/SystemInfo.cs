@@ -164,7 +164,7 @@ public static class SystemInfo
                 s.Add("Timings (rated by maker)", $"{kit.Timings} at {kit.Speed} MT/s, {kit.Maker}");
             else if (makerRated.All(r => r == null))
                 s.Add("Timings (rated by maker)", "CL not listed for this part number");
-            s.Add("Live timings", "Not read: that needs a kernel driver, which Flight Tools never installs");
+            s.Add("Live timings", "Not shown here. For live timings, CPU-Z or HWiNFO are the tools to use");
         }
         foreach (var k in used)
         {

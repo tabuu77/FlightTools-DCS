@@ -279,6 +279,7 @@ public static class SystemInfo
             misses = 0;
             var parts = new List<string?>
             {
+                info.Maker != null && !info.Model.StartsWith(info.Maker, StringComparison.OrdinalIgnoreCase) ? info.Maker : null,
                 info.Size > 0 ? Size(info.Size, decimalGb: true) : null,
                 info.Bus,
                 info.Ssd switch { true => info.Bus == "NVMe" ? null : "SSD", false => "hard disk (spinning)", _ => null },
@@ -483,7 +484,7 @@ internal static class DiskIo
     private const uint GeometryEx = 0x700A0;               // IOCTL_DISK_GET_DRIVE_GEOMETRY_EX
     private const uint VolumeExtents = 0x560000;           // IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS
 
-    public sealed record Disk(string Model, string? Firmware, string? Bus, bool? Ssd, double Size, int? TempC);
+    public sealed record Disk(string Model, string? Firmware, string? Bus, bool? Ssd, double Size, int? TempC, string? Maker);
 
     private static Microsoft.Win32.SafeHandles.SafeFileHandle Open(string path) =>
         CreateFile(path, 0, 3 /* share read+write */, IntPtr.Zero, 3 /* open existing */, 0, IntPtr.Zero);
@@ -533,7 +534,7 @@ internal static class DiskIo
         var g = Ask(h, GeometryEx, null, 256);
         if (g != null) size = BitConverter.ToInt64(g, 24);
 
-        return new Disk(model.Length > 0 ? model : $"Drive {number}", Text(20), bus, ssd, size, temp);
+        return new Disk(model.Length > 0 ? model : $"Drive {number}", Text(20), bus, ssd, size, temp, DriveMaker.Find(Text(12), model));
     }
 
     // Which physical drive a drive letter (like "C:") lives on.
@@ -549,4 +550,44 @@ internal static class DiskIo
         }
         catch (Exception) { return null; }
     }
+}
+
+// The drive's maker. Windows passes on the vendor name when the drive reports one; NVMe and SATA drives often
+// don't, so the model's well-known prefix is used instead (for example "SHPP41" is SK hynix, "WDS" Western Digital).
+internal static class DriveMaker
+{
+    private static readonly (string Prefix, string Maker)[] Prefixes =
+    {
+        ("Samsung", "Samsung"), ("MZ", "Samsung"),
+        ("WDC", "Western Digital"), ("WD", "Western Digital"), ("WDS", "Western Digital"),
+        ("SHPP", "SK hynix"), ("SHGP", "SK hynix"), ("SK hynix", "SK hynix"), ("HFS", "SK hynix"), ("HFM", "SK hynix"),
+        ("CT", "Crucial"), ("Crucial", "Crucial"), ("Micron", "Micron"), ("MTFD", "Micron"),
+        ("KINGSTON", "Kingston"), ("SA400", "Kingston"), ("SNV", "Kingston"), ("SKC", "Kingston"), ("SFYR", "Kingston"),
+        ("Seagate", "Seagate"), ("ST", "Seagate"), ("ZP", "Seagate"),
+        ("TOSHIBA", "Toshiba"), ("KXG", "Kioxia"), ("KIOXIA", "Kioxia"),
+        ("INTEL", "Intel"), ("SSDPE", "Intel"), ("Solidigm", "Solidigm"), ("SSDPF", "Solidigm"),
+        ("Sabrent", "Sabrent"), ("ADATA", "ADATA"), ("XPG", "ADATA"), ("Corsair", "Corsair"), ("Force MP", "Corsair"),
+        ("TEAM", "TeamGroup"), ("T-FORCE", "TeamGroup"), ("PNY", "PNY"), ("SPCC", "Silicon Power"), ("Lexar", "Lexar"),
+        ("HP SSD", "HP"), ("Patriot", "Patriot"), ("Viper", "Patriot"), ("Inland", "Inland"), ("Netac", "Netac"),
+        ("Hitachi", "Hitachi"), ("HGST", "HGST"), ("Sandisk", "SanDisk"), ("Phison", "Phison"), ("Gigabyte", "Gigabyte"),
+        ("aigo", "Aigo"), ("Fanxiang", "Fanxiang"), ("Acer", "Acer"), ("MSI", "MSI"),
+    };
+
+    private static readonly string[] NotAMaker = { "NVMe", "ATA", "SCSI", "USB", "Generic", "Standard" };
+
+    public static string? Find(string? vendor, string model)
+    {
+        var v = vendor?.Trim();
+        if (!string.IsNullOrEmpty(v) && !NotAMaker.Any(n => v.Equals(n, StringComparison.OrdinalIgnoreCase)))
+        {
+            var fromVendor = Match(v);
+            return fromVendor ?? v;
+        }
+        return Match(model.Trim());
+    }
+
+    // Longest matching prefix wins, so "WDS" beats "WD" and "SHPP" beats "SH".
+    private static string? Match(string text) =>
+        Prefixes.Where(p => text.StartsWith(p.Prefix, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(p => p.Prefix.Length).Select(p => p.Maker).FirstOrDefault();
 }

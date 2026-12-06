@@ -113,12 +113,21 @@ public static class SystemInfo
         {
             s.Add("BIOS maker", bios.Str(0x04));
             s.Add("BIOS version", bios.Str(0x05));
-            s.Add("BIOS date", bios.Str(0x08));
+            s.Add("BIOS date", Date(bios.Str(0x08)));
         }
         using var fw = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control");
         var firmware = fw?.GetValue("PEFirmwareType") is int t ? (t == 2 ? "UEFI" : t == 1 ? "Legacy BIOS" : null) : null;
         s.Add("Boot mode", firmware);
         return s;
+    }
+
+    // Firmware and drivers write dates as "06/27/2024" or "7-2-2026" (month first); show them all as 2024-06-27.
+    private static string? Date(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var formats = new[] { "MM/dd/yyyy", "M/d/yyyy", "M-d-yyyy", "MM-dd-yyyy", "MM/dd/yy" };
+        return DateTime.TryParseExact(text.Trim(), formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d)
+            ? d.ToString("yyyy-MM-dd") : text.Trim();
     }
 
     // Board makers often leave filler text like "To be filled by O.E.M." or "Default string".
@@ -221,6 +230,12 @@ public static class SystemInfo
                     using var k = cls.OpenSubKey(name);
                     var desc = k?.GetValue("DriverDesc") as string;
                     if (k == null || string.IsNullOrWhiteSpace(desc) || desc.Contains("Basic Display", StringComparison.OrdinalIgnoreCase)) continue;
+                    // Virtual screens (VR headset links, remote desktop, screen capture) are not graphics cards.
+                    if (desc.Contains("Virtual", StringComparison.OrdinalIgnoreCase) || desc.Contains("Remote Display", StringComparison.OrdinalIgnoreCase)
+                        || desc.Contains("Indirect Display", StringComparison.OrdinalIgnoreCase)) continue;
+                    // AMD and Intel graphics inside the processor.
+                    bool builtIn = desc is "AMD Radeon(TM) Graphics" or "AMD Radeon Graphics" || desc.StartsWith("Intel(R) UHD", StringComparison.OrdinalIgnoreCase)
+                        || desc.StartsWith("Intel(R) HD", StringComparison.OrdinalIgnoreCase) || desc.StartsWith("Intel(R) Iris", StringComparison.OrdinalIgnoreCase);
                     n++;
                     var mem = k.GetValue("HardwareInformation.qwMemorySize") switch
                     {
@@ -234,9 +249,9 @@ public static class SystemInfo
                     {
                         mem > 0 ? Size(mem) + " video memory" : null,
                         k.GetValue("DriverVersion") is string v ? "driver " + v : null,
-                        k.GetValue("DriverDate") as string,
+                        Date(k.GetValue("DriverDate") as string),
                     }.Where(x => x != null);
-                    s.Add(desc, string.Join(", ", parts));
+                    s.Add(builtIn ? desc + " (built into the processor)" : desc, string.Join(", ", parts));
                 }
                 catch (Exception) { }
             }
@@ -282,7 +297,7 @@ public static class SystemInfo
                 info.Maker != null && !info.Model.StartsWith(info.Maker, StringComparison.OrdinalIgnoreCase) ? info.Maker : null,
                 info.Size > 0 ? Size(info.Size, decimalGb: true) : null,
                 info.Bus,
-                info.Ssd switch { true => info.Bus == "NVMe" ? null : "SSD", false => "hard disk (spinning)", _ => null },
+                info.Ssd switch { true => "SSD", false => "hard disk (spinning)", _ => info.Bus == "NVMe" ? "SSD" : null },
                 info.Firmware != null ? "firmware " + info.Firmware : null,
                 info.TempC is int t ? $"{t}°C" : null,
             };

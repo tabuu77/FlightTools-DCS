@@ -8,6 +8,8 @@
 - Recorder: saves CPU, GPU, memory, disk, network and DCS frame times to a log (every 1, 5 or 10 seconds) in Documents\Flight Tools\Performance logs. It can record every DCS session by itself.
 - Replay: play a log back as a time-lapse, see min, average and max, and jump to the biggest stutters.
 - My PC: processor, motherboard and BIOS, each memory stick (with the maker's rated timings), graphics card, drives, screens and Windows. Copy report leaves out serial numbers. No driver is installed.
+- My PC: each drive shows its maker, and NVMe drives say SSD. Dates show one way (2024-06-27). Graphics built into the processor is labelled, and virtual screens (like a VR link) are left out.
+- Help: friendlier wording about CPU-Z and HWiNFO, the go-to tools for live RAM timings.
 
 ## 5 Dec 2026
 - Fewer questions: Flight Tools now only asks before deleting sorties, restoring a setup backup, building a route in the cockpit, clearing or forgetting waypoints, and the first-start setup. Everything else just does it and says what happened.

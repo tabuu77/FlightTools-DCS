@@ -112,7 +112,7 @@ Logs are saved in **Documents\Flight Tools\Performance logs**. They are CSV file
 It shows what's inside your computer: processor, motherboard, each memory stick, graphics card, drives and screens. Press **Copy report** to paste it in Discord. Serial numbers are never in it.
 
 ## Why can't I see my live RAM timings or CPU temperature?
-Programs like CPU-Z install a special driver to read those. A driver like that is a security risk, so Flight Tools never installs one. Instead, **My PC** shows the timings the memory maker rates the stick for, worked out from its part number.
+Reading those needs a special low-level driver. Great tools like CPU-Z come with one and do it really well, so use them when you want every last detail. Flight Tools keeps things simple and never installs a driver of its own. Instead, **My PC** shows the timings the memory maker rates the stick for, worked out from its part number.
 
 # Cleanup
 

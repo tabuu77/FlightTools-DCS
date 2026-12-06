@@ -282,11 +282,10 @@ public partial class WaypointsView : UserControl
         NoSaved.Visibility = sets.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private async void LoadSet_Click(object sender, RoutedEventArgs e)
+    private void LoadSet_Click(object sender, RoutedEventArgs e)
     {
         if (_dcs == null || (sender as FrameworkElement)?.Tag is not SavedSet set) return;
         if (_dirty) { Status.Text = "Save or undo your changes to the list first (Save changes)."; return; }
-        if (_rows.Count > 0 && !await MainWindow.Ask($"Replace the {_rows.Count} points in the list with the {set.Points.Count} saved for {set.ServerText}?", "Replace")) return;
         EditList(list => { list.Clear(); list.AddRange(set.Points); }, $"Loaded {set.Points.Count} points for {set.ServerText}. Press Route in the cockpit to enter them.");
     }
 

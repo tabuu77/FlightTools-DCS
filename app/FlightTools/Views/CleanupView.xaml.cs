@@ -29,22 +29,17 @@ public partial class CleanupView : UserControl
 
     private void Scan_Click(object sender, RoutedEventArgs e) => Scan();
 
-    private async void Apply_Click(object sender, RoutedEventArgs e)
+    private void Apply_Click(object sender, RoutedEventArgs e)
     {
         var chosen = _items.Where(i => i.Selected).ToList();
         if (chosen.Count == 0) { Status.Text = "Tick at least one item first."; return; }
-        if (!await MainWindow.Ask($"Turn off {chosen.Count} item{(chosen.Count == 1 ? "" : "s")}: " + string.Join(", ", chosen.Select(c => c.Title)) +
-                "? Windows will ask for admin permission. Restore everything puts them all back.", "Turn off")) return;
         var result = Cleanup.Apply(chosen);
         Scan();
         Status.Text = result;
     }
 
-    private async void Restore_Click(object sender, RoutedEventArgs e)
+    private void Restore_Click(object sender, RoutedEventArgs e)
     {
-        var backup = Cleanup.LoadBackup();
-        if (!await MainWindow.Ask($"Put {backup.Count} item{(backup.Count == 1 ? "" : "s")} back the way they were before Flight Tools changed them? Windows will ask for admin permission.",
-                "Restore")) return;
         var result = Cleanup.Restore();
         Scan();
         Status.Text = result;

@@ -162,12 +162,8 @@ public partial class LauncherView : UserControl
             UpdateCheck.OpenWebsite(source);
     }
 
-    private async void StopLink_Click(object sender, RoutedEventArgs e)
+    private void StopLink_Click(object sender, RoutedEventArgs e)
     {
-        if (!await MainWindow.Ask("Force-close Meta Quest Link? This stops Meta's Oculus VR Runtime Service and closes its Link programs. " +
-                (Launch.IsRunning("DCS") ? "DCS is running and will lose the headset. " : "") +
-                "To start Link again, open the Meta Horizon Link app. Windows will ask for admin permission.",
-                "Force-close Link")) return;
         Status.Text = Tuning.Cleanup.StopMetaLink();
         RefreshStatus();
     }
@@ -202,21 +198,19 @@ public partial class LauncherView : UserControl
     /// <summary>True while a Fly button (or the tray menu) is starting things.</summary>
     public bool Launching => _launching;
 
-    // Also used by the tray menu. A question, if one is needed, shows in the window, so the window comes up for it.
+    // Also used by the tray menu.
     public async void Fly(bool vr)
     {
         if (_launching || Launch.IsRunning("DCS")) return;
         var runtime = Launch.ActiveVr();
         bool willStartIt = _settings.StartVrFirst && runtime?.Start != null;
-        if (vr && !willStartIt && (runtime == null || Launch.VrReady(runtime) == false))
-        {
-            (Window.GetWindow(this) as MainWindow)?.ShowFromTray();
-            if (!await MainWindow.Ask((runtime == null ? "No VR headset software is set up on this PC" : $"{runtime.Name} is not running") +
-                    ", so DCS may open on the monitor instead of the headset. Start anyway?", "Start anyway")) return;
-        }
+        // VR software not running: start anyway and say so (no question).
+        var vrNote = vr && !willStartIt && (runtime == null || Launch.VrReady(runtime) == false)
+            ? " " + (runtime == null ? "No VR headset software is set up on this PC" : $"{runtime.Name} is not running") + ", so DCS may open on the monitor."
+            : "";
         _launching = true;
         RefreshStatus();
-        try { Status.Text = await Launch.Fly(_settings, vr, msg => Status.Text = msg); }
+        try { Status.Text = await Launch.Fly(_settings, vr, msg => Status.Text = msg) + vrNote; }
         finally { _launching = false; RefreshStatus(); }
     }
 

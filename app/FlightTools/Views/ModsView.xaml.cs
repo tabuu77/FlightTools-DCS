@@ -128,12 +128,9 @@ public partial class ModsView : UserControl
         Refresh();
     }
 
-    private async void Remove_Click(object sender, RoutedEventArgs e)
+    private void Remove_Click(object sender, RoutedEventArgs e)
     {
         if (_mods == null || (sender as FrameworkElement)?.DataContext is not ModRow row) return;
-        if (!await MainWindow.Ask($"Remove \"{row.Name}\" from Flight Tools? If it is on, it is switched off first (its files come out of DCS). Flight Tools' copy goes to the Recycle Bin.",
-                "Remove")) return;
-        if (_mods == null) return;
         Report(_mods.Remove(row.Name));
         Refresh();
     }
@@ -155,12 +152,11 @@ public partial class ModsView : UserControl
             FileName = $"FlightTools-setup-{DateTime.Now:yyyy-MM-dd}.zip",
         };
         if (dlg.ShowDialog() != true) return;
-        if (SetupBackup.OnWindowsDrive(dlg.FileName) &&
-            !await MainWindow.Ask("This is on your Windows drive, which a Windows reinstall wipes. Save it here anyway? A USB stick or another drive is safer.",
-                "Save here")) return;
+        var driveNote = SetupBackup.OnWindowsDrive(dlg.FileName)
+            ? " Note: this is on your Windows drive, which a Windows reinstall wipes. Copy it to a USB stick or another drive." : "";
         BackupStatus.Text = "Backing up...";
         IsEnabled = false;
-        try { BackupStatus.Text = await Task.Run(() => SetupBackup.Create(dlg.FileName, includeFlightTools: true)); }
+        try { BackupStatus.Text = await Task.Run(() => SetupBackup.Create(dlg.FileName, includeFlightTools: true)) + driveNote; }
         finally { IsEnabled = true; }
     }
 

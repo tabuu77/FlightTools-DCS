@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:FlightTools.Controls">
-    <!-- Live readings and graphs only. DCS status and the get-ready tools (CPU presets, shader caches, standby memory) are in the Launcher.
+    <!-- Three pages: Live readings, the Recorder with replay of saved logs, and My PC (what is inside the computer).
+         DCS status and the get-ready tools (CPU presets, shader caches, standby memory) are in the Launcher.
          Styles, brushes and effects come from the main window's resources, looked up when the page is shown. -->
     <Grid>
         <Grid.RowDefinitions>
@@ -10,31 +11,65 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Headline numbers -->
-        <WrapPanel Grid.Row="0" TextElement.Foreground="#000000">
-            <Border Style="{DynamicResource Tile}"><DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#2F5FA8" Margin="0,0,10,0"/>
-                <StackPanel><TextBlock x:Name="CpuValue" Style="{DynamicResource Value}" Text="-"/><TextBlock Style="{DynamicResource Label}" Text="CPU"/></StackPanel></DockPanel></Border>
-            <Border Style="{DynamicResource Tile}"><DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#2E8B57" Margin="0,0,10,0"/>
-                <StackPanel><TextBlock x:Name="GpuValue" Style="{DynamicResource Value}" Text="-"/><TextBlock x:Name="GpuLabel" Style="{DynamicResource Label}" Text="GPU"/></StackPanel></DockPanel></Border>
-            <Border Style="{DynamicResource Tile}"><DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#C86A14" Margin="0,0,10,0"/>
-                <StackPanel><TextBlock x:Name="VramValue" Style="{DynamicResource Value}" Text="-"/><TextBlock Style="{DynamicResource Label}" Text="VIDEO MEMORY"/></StackPanel></DockPanel></Border>
-            <Border Style="{DynamicResource Tile}"><DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#7A4FA0" Margin="0,0,10,0"/>
-                <StackPanel><TextBlock x:Name="RamValue" Style="{DynamicResource Value}" Text="-"/><TextBlock Style="{DynamicResource Label}" Text="MEMORY"/></StackPanel></DockPanel></Border>
-            <Border Style="{DynamicResource Tile}"><DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#B31B33" Margin="0,0,10,0"/>
-                <StackPanel><TextBlock x:Name="TempValue" Style="{DynamicResource Value}" Text="-"/><TextBlock Style="{DynamicResource Label}" Text="GPU TEMP"/></StackPanel></DockPanel></Border>
-            <Border Style="{DynamicResource Tile}"><DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#1F7A8C" Margin="0,0,10,0"/>
-                <StackPanel><TextBlock x:Name="FpsValue" Style="{DynamicResource Value}" Text="-"/><TextBlock x:Name="FpsLabel" Style="{DynamicResource Label}" Text="FPS IN DCS"/></StackPanel></DockPanel></Border>
-        </WrapPanel>
+        <!-- Page tabs, and a red dot while a log is being recorded -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock x:Name="RecordingBadge" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#FF6A6A" FontWeight="SemiBold"
+                       Visibility="Collapsed" Text="● Recording"/>
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="TabLive" Style="{DynamicResource TabStyle}" GroupName="PerfPage" IsChecked="True" Content="Live" Checked="Page_Checked"
+                             ToolTip="Readings right now and the last minute of each."/>
+                <RadioButton x:Name="TabRecorder" Style="{DynamicResource TabStyle}" GroupName="PerfPage" Content="Recorder and replay" Checked="Page_Checked"
+                             ToolTip="Record CPU, GPU, memory, disk, network and DCS frame times to a log, then play it back."/>
+                <RadioButton x:Name="TabPc" Style="{DynamicResource TabStyle}" GroupName="PerfPage" Content="My PC" Checked="Page_Checked"
+                             ToolTip="What is inside this computer: processor, board, each memory stick, graphics card, drives, screens."/>
+            </StackPanel>
+        </DockPanel>
 
-        <Grid Grid.Row="1">
+        <!-- ======================================================== LIVE -->
+        <Grid x:Name="LivePage" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-            <!-- CPU threads and the last minute of CPU and GPU -->
-            <Border Grid.Column="0" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="16"
+            <WrapPanel Grid.Row="0" TextElement.Foreground="#000000">
+                <Border Style="{DynamicResource Tile}" ToolTip="How busy the whole processor is, and its clock speed right now (boost included).">
+                    <DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#2F5FA8" Margin="0,0,10,0"/>
+                    <StackPanel><TextBlock x:Name="CpuValue" Style="{DynamicResource Value}" Text="-"/><TextBlock x:Name="CpuLabel" Style="{DynamicResource Label}" Text="CPU"/></StackPanel></DockPanel></Border>
+                <Border Style="{DynamicResource Tile}" ToolTip="How busy the graphics card is, and its clock speed.">
+                    <DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#2E8B57" Margin="0,0,10,0"/>
+                    <StackPanel><TextBlock x:Name="GpuValue" Style="{DynamicResource Value}" Text="-"/><TextBlock x:Name="GpuLabel" Style="{DynamicResource Label}" Text="GPU"/></StackPanel></DockPanel></Border>
+                <Border Style="{DynamicResource Tile}" ToolTip="Video memory on the graphics card. DCS stutters when this is full.">
+                    <DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#C86A14" Margin="0,0,10,0"/>
+                    <StackPanel><TextBlock x:Name="VramValue" Style="{DynamicResource Value}" Text="-"/><TextBlock Style="{DynamicResource Label}" Text="VIDEO MEMORY"/></StackPanel></DockPanel></Border>
+                <Border Style="{DynamicResource Tile}" ToolTip="System memory in use out of the total.">
+                    <DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#7A4FA0" Margin="0,0,10,0"/>
+                    <StackPanel><TextBlock x:Name="RamValue" Style="{DynamicResource Value}" Text="-"/><TextBlock Style="{DynamicResource Label}" Text="MEMORY"/></StackPanel></DockPanel></Border>
+                <Border Style="{DynamicResource Tile}" ToolTip="Graphics card temperature, power draw and fan speed.">
+                    <DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#B31B33" Margin="0,0,10,0"/>
+                    <StackPanel><TextBlock x:Name="TempValue" Style="{DynamicResource Value}" Text="-"/><TextBlock x:Name="TempLabel" Style="{DynamicResource Label}" Text="GPU TEMP"/></StackPanel></DockPanel></Border>
+                <Border Style="{DynamicResource Tile}" ToolTip="All drives together: read and write speed, and how busy the busiest drive is.">
+                    <DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#5A6B2E" Margin="0,0,10,0"/>
+                    <StackPanel><TextBlock x:Name="DiskValue" Style="{DynamicResource Value}" Text="-"/><TextBlock x:Name="DiskLabel" Style="{DynamicResource Label}" Text="DISK"/></StackPanel></DockPanel></Border>
+                <Border Style="{DynamicResource Tile}" ToolTip="All network adapters together: download and upload.">
+                    <DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#4A4A4A" Margin="0,0,10,0"/>
+                    <StackPanel><TextBlock x:Name="NetValue" Style="{DynamicResource Value}" Text="-"/><TextBlock Style="{DynamicResource Label}" Text="NETWORK DOWN / UP (Mbit/s)"/></StackPanel></DockPanel></Border>
+                <Border Style="{DynamicResource Tile}" ToolTip="Frames a second in DCS, sent by the Flight Tools script while a mission runs.">
+                    <DockPanel><Rectangle DockPanel.Dock="Left" Width="4" RadiusX="2" RadiusY="2" Fill="#1F7A8C" Margin="0,0,10,0"/>
+                    <StackPanel><TextBlock x:Name="FpsValue" Style="{DynamicResource Value}" Text="-"/><TextBlock x:Name="FpsLabel" Style="{DynamicResource Label}" Text="FPS IN DCS"/></StackPanel></DockPanel></Border>
+            </WrapPanel>
+
+            <Border Grid.Row="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="16"
                     Effect="{DynamicResource Glow}" TextElement.Foreground="#000000">
                 <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="170"/>
+                        <RowDefinition Height="150"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
@@ -42,17 +77,168 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" x:Name="CoresTitle" Style="{DynamicResource Label}" Text="EVERY CPU THREAD" Margin="0,0,0,6"/>
-                    <controls:CoreBars Grid.Row="1" x:Name="Cores"/>
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="3" x:Name="CoresTitle" Style="{DynamicResource Label}" Text="EVERY CPU THREAD" Margin="0,0,0,6"/>
+                    <controls:CoreBars Grid.Row="1" Grid.ColumnSpan="3" x:Name="Cores"/>
+
                     <TextBlock Grid.Row="2" Style="{DynamicResource Label}" Text="CPU, LAST MINUTE" Margin="0,14,0,4"/>
-                    <controls:Sparkline Grid.Row="3" x:Name="CpuLine" MinHeight="50"/>
-                    <TextBlock Grid.Row="4" Style="{DynamicResource Label}" Text="GPU, LAST MINUTE" Margin="0,14,0,4"/>
-                    <controls:Sparkline Grid.Row="5" x:Name="GpuLine" MinHeight="50"/>
-                    <TextBlock Grid.Row="6" x:Name="FrameTitle" Style="{DynamicResource Label}" Text="DCS FRAME TIME, LAST MINUTE (top of chart = 50 ms)" Margin="0,14,0,4"/>
-                    <controls:Sparkline Grid.Row="7" x:Name="FrameLine" MinHeight="50" Maximum="50"/>
+                    <controls:Sparkline Grid.Row="3" x:Name="CpuLine" MinHeight="44"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Style="{DynamicResource Label}" Text="GPU, LAST MINUTE" Margin="0,14,0,4"/>
+                    <controls:Sparkline Grid.Row="3" Grid.Column="2" x:Name="GpuLine" MinHeight="44"/>
+
+                    <TextBlock Grid.Row="4" x:Name="FrameTitle" Style="{DynamicResource Label}" Text="DCS FRAME TIME, LAST MINUTE (top of chart = 50 ms)" Margin="0,14,0,4"/>
+                    <controls:Sparkline Grid.Row="5" x:Name="FrameLine" MinHeight="44" Maximum="50"/>
+                    <TextBlock Grid.Row="4" Grid.Column="2" x:Name="VramTitle" Style="{DynamicResource Label}" Text="VIDEO MEMORY, LAST MINUTE" Margin="0,14,0,4"/>
+                    <controls:Sparkline Grid.Row="5" Grid.Column="2" x:Name="VramLine" MinHeight="44"/>
+
+                    <TextBlock Grid.Row="6" x:Name="DiskTitle" Style="{DynamicResource Label}" Text="DISK READ + WRITE, LAST MINUTE" Margin="0,14,0,4"/>
+                    <controls:Sparkline Grid.Row="7" x:Name="DiskLine" MinHeight="44" Maximum="50" AutoScale="True"/>
+                    <TextBlock Grid.Row="6" Grid.Column="2" x:Name="NetTitle" Style="{DynamicResource Label}" Text="NETWORK DOWN, LAST MINUTE" Margin="0,14,0,4"/>
+                    <controls:Sparkline Grid.Row="7" Grid.Column="2" x:Name="NetLine" MinHeight="44" Maximum="5" AutoScale="True"/>
                 </Grid>
             </Border>
+        </Grid>
 
+        <!-- ======================================================== RECORDER AND REPLAY -->
+        <Grid x:Name="RecorderPage" Grid.Row="1" Visibility="Collapsed" TextElement.Foreground="#000000">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock Style="{DynamicResource Label}" FontWeight="SemiBold" Text="RECORDER: saves CPU, GPU, memory, disk, network and DCS frame times to a log on this PC, to find stutters later."/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <TextBlock Text="Sample every" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="IntervalBox" Width="80" SelectionChanged="RecorderSetting_Changed" Margin="0,0,16,0"
+                                  ToolTip="How often a row is written. 1 second shows the most detail; 10 seconds keeps long logs small.">
+                            <ComboBoxItem Content="1 second" Tag="1"/>
+                            <ComboBoxItem Content="5 seconds" Tag="5"/>
+                            <ComboBoxItem Content="10 seconds" Tag="10"/>
+                        </ComboBox>
+                        <TextBlock Text="Record for" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="LengthBox" Width="110" SelectionChanged="RecorderSetting_Changed" Margin="0,0,16,0"
+                                  ToolTip="The recorder stops by itself after this long.">
+                            <ComboBoxItem Content="10 minutes" Tag="10"/>
+                            <ComboBoxItem Content="30 minutes" Tag="30"/>
+                            <ComboBoxItem Content="1 hour" Tag="60"/>
+                            <ComboBoxItem Content="2 hours" Tag="120"/>
+                            <ComboBoxItem Content="Until I stop it" Tag="0"/>
+                        </ComboBox>
+                        <CheckBox x:Name="AutoBox" VerticalAlignment="Center" Margin="0,0,16,0" Click="RecorderSetting_Changed" Content="Record every DCS session by itself"
+                                  ToolTip="Starts a log when DCS starts and stops it when DCS closes. Flight Tools has to be open (it can be in the tray)."/>
+                        <Button x:Name="RecordButton" Style="{DynamicResource NeutralButton}" Content="Start recording" Click="Record_Click"
+                                ToolTip="Start or stop a log now."/>
+                        <Button Style="{DynamicResource NeutralButton}" Content="Open logs folder" Click="OpenFolder_Click"
+                                ToolTip="Documents\Flight Tools\Performance logs. The logs are CSV files: Excel opens them too."/>
+                    </WrapPanel>
+                    <TextBlock x:Name="RecorderStatus" Margin="0,8,0,0" TextWrapping="Wrap" Text="Not recording."/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="14,10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <WrapPanel Grid.Row="0">
+                        <TextBlock Style="{DynamicResource Label}" FontWeight="SemiBold" Text="REPLAY A LOG" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox x:Name="LogBox" MinWidth="300" Margin="0,0,8,0" SelectionChanged="LogBox_Changed"
+                                  ToolTip="Saved logs, newest first. Pick one to see the whole recording."/>
+                        <Button Style="{DynamicResource NeutralButton}" Content="Refresh list" Click="RefreshLogs_Click" ToolTip="Look for new logs in the folder."/>
+                    </WrapPanel>
+                    <TextBlock Grid.Row="1" x:Name="ReplaySummary" Margin="0,8,0,4" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"
+                               Text="Pick a log to replay it. Click or drag on any chart to jump there."/>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="260"/>
+                        </Grid.ColumnDefinitions>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="Charts"/>
+                        </ScrollViewer>
+                        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Style="{DynamicResource Label}" FontWeight="SemiBold" Text="AT THE CURSOR"/>
+                                <TextBlock x:Name="CursorReadout" FontFamily="Consolas" FontSize="12" Margin="0,4,0,12" TextWrapping="Wrap" Text="-"/>
+                                <TextBlock Style="{DynamicResource Label}" FontWeight="SemiBold" Text="BIGGEST STUTTERS (click to jump)"/>
+                                <ItemsControl x:Name="StutterList" Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{DynamicResource NeutralButton}" Margin="0,0,0,4" HorizontalContentAlignment="Left"
+                                                    Content="{Binding Text}" Tag="{Binding Index}" Click="Stutter_Click"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                    <DockPanel Grid.Row="3" Margin="0,8,0,0">
+                        <Button x:Name="PlayButton" DockPanel.Dock="Left" Style="{DynamicResource NeutralButton}" Content="▶ Play" Click="Play_Click" Width="80"
+                                ToolTip="Play the recording back as a time-lapse."/>
+                        <ComboBox x:Name="SpeedBox" DockPanel.Dock="Left" Width="70" Margin="0,0,8,0" ToolTip="Time-lapse speed.">
+                            <ComboBoxItem Content="10x" Tag="10"/>
+                            <ComboBoxItem Content="30x" Tag="30" IsSelected="True"/>
+                            <ComboBoxItem Content="60x" Tag="60"/>
+                            <ComboBoxItem Content="300x" Tag="300"/>
+                        </ComboBox>
+                        <TextBlock x:Name="CursorTime" DockPanel.Dock="Right" VerticalAlignment="Center" FontFamily="Consolas" Margin="8,0,0,0" Text="--:--:--"/>
+                        <Slider x:Name="ReplaySlider" VerticalAlignment="Center" Minimum="0" Maximum="0" IsMoveToPointEnabled="True" ValueChanged="ReplaySlider_Changed"/>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ======================================================== MY PC -->
+        <Grid x:Name="PcPage" Grid.Row="1" Visibility="Collapsed" TextElement.Foreground="#000000">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                <Button DockPanel.Dock="Left" Style="{DynamicResource NeutralButton}" Content="Read again" Click="PcRefresh_Click"
+                        ToolTip="Read the hardware again (for example after plugging in a drive)."/>
+                <Button DockPanel.Dock="Left" Style="{DynamicResource NeutralButton}" Content="Copy report" Click="PcCopy_Click"
+                        ToolTip="Copies this page as text, to paste in Discord or a forum. Serial numbers are never included."/>
+                <TextBlock x:Name="PcStatus" VerticalAlignment="Center" Foreground="{DynamicResource OnDark}" TextWrapping="Wrap"
+                           Text="Read straight from Windows and the board's firmware. No driver is installed and nothing leaves this PC."/>
+            </DockPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="PcCards">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6"
+                                    Padding="14,10" Margin="0,0,10,10" Width="460">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,1">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="150"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Label}" Foreground="#2B2B2B" TextWrapping="Wrap"/>
+                                                    <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                                             TextWrapping="Wrap" FontWeight="SemiBold" Padding="0"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
         </Grid>
     </Grid>
 </UserControl>

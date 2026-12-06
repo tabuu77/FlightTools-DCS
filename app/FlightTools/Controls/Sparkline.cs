@@ -3,7 +3,8 @@ using System.Windows.Media;
 
 namespace FlightTools.Controls;
 
-// A small history chart: the last minute of a 0 to 100 reading as a filled line.
+// A small history chart: the last minute of a reading as a filled line. 0 to Maximum, or scaled to the
+// biggest value shown (never below Maximum) when AutoScale is on, for readings with no fixed top like MB/s.
 public sealed class Sparkline : FrameworkElement
 {
     private readonly Queue<double> _values = new();
@@ -11,6 +12,10 @@ public sealed class Sparkline : FrameworkElement
     public int Capacity { get; set; } = 60;
     public double Maximum { get; set; } = 100;
     public Color Stroke { get; set; } = Color.FromRgb(0x2F, 0x5F, 0xA8);
+    public bool AutoScale { get; set; }
+
+    /// <summary>The value at the top of the chart right now.</summary>
+    public double Top => AutoScale && _values.Count > 0 ? Math.Max(Maximum, _values.Max() * 1.15) : Maximum;
 
     public void Add(double value)
     {
@@ -31,9 +36,10 @@ public sealed class Sparkline : FrameworkElement
         var values = _values.ToArray();
         if (values.Length < 2) return;
 
+        double top = Top;
         double step = w / (Capacity - 1);
         double x0 = w - (values.Length - 1) * step;
-        Point At(int i) => new(x0 + i * step, h - Math.Clamp(values[i] / Maximum, 0, 1) * (h - 2) - 1);
+        Point At(int i) => new(x0 + i * step, h - Math.Clamp(values[i] / top, 0, 1) * (h - 2) - 1);
 
         var area = new StreamGeometry();
         using (var ctx = area.Open())

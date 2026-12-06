@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
-using System.IO;
 using System.Runtime.InteropServices;
 
 namespace FlightTools.Telemetry;
@@ -18,6 +16,7 @@ public sealed class GpuSample
     public double Util;                           // 0 to 100
     public double VramUsedGb, VramTotalGb;
     public double TempC;
+    public double ClockMhz, MemClockMhz, PowerW, FanPct;   // 0 when the card does not report it
 }
 
 public sealed class DcsSample
@@ -159,38 +158,19 @@ public sealed class SystemStats
     // The graphics card, by asking NVIDIA's own nvidia-smi tool. Returns null when the tool is missing or fails.
     public GpuSample? ReadGpu()
     {
-        try
+        var f = Nvidia.Query("name,utilization.gpu,memory.used,memory.total,temperature.gpu,clocks.gr,clocks.mem,power.draw,fan.speed");
+        if (f == null) return null;
+        return new GpuSample
         {
-            var exe = Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe");
-            if (!File.Exists(exe)) return null;
-
-            var psi = new ProcessStartInfo(exe, "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits")
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-            };
-            using var proc = Process.Start(psi);
-            if (proc == null) return null;
-            var line = proc.StandardOutput.ReadLine();
-            if (!proc.WaitForExit(3000)) { proc.Kill(); return null; }
-            if (line == null) return null;
-
-            var f = line.Split(',').Select(x => x.Trim()).ToArray();
-            if (f.Length < 5) return null;
-            double Num(string t) => double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0;
-            return new GpuSample
-            {
-                Name = f[0],
-                Util = Num(f[1]),
-                VramUsedGb = Num(f[2]) / 1024.0,
-                VramTotalGb = Num(f[3]) / 1024.0,
-                TempC = Num(f[4]),
-            };
-        }
-        catch (Exception)
-        {
-            return null;
-        }
+            Name = f[0],
+            Util = Nvidia.Num(f[1]),
+            VramUsedGb = Nvidia.Num(f[2]) / 1024.0,
+            VramTotalGb = Nvidia.Num(f[3]) / 1024.0,
+            TempC = Nvidia.Num(f[4]),
+            ClockMhz = Nvidia.Num(f[5]),
+            MemClockMhz = Nvidia.Num(f[6]),
+            PowerW = Nvidia.Num(f[7]),
+            FanPct = Nvidia.Num(f[8]),
+        };
     }
 }

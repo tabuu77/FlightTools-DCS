@@ -2,6 +2,13 @@
 <!-- Shown on the app's Update notes tab. Newest first. Add a line under the top date for every change that ships;
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
+## 6 Dec 2026
+- Performance has three pages now: Live, Recorder and replay, and My PC.
+- Live: new disk, network, CPU clock, graphics card clock, power and fan readings, plus video memory, disk and network graphs.
+- Recorder: saves CPU, GPU, memory, disk, network and DCS frame times to a log (every 1, 5 or 10 seconds) in Documents\Flight Tools\Performance logs. It can record every DCS session by itself.
+- Replay: play a log back as a time-lapse, see min, average and max, and jump to the biggest stutters.
+- My PC: processor, motherboard and BIOS, each memory stick (with the maker's rated timings), graphics card, drives, screens and Windows. Copy report leaves out serial numbers. No driver is installed.
+
 ## 5 Dec 2026
 - Fewer questions: Flight Tools now only asks before deleting sorties, restoring a setup backup, building a route in the cockpit, clearing or forgetting waypoints, and the first-start setup. Everything else just does it and says what happened.
 - Removed the Start with Windows tick box. Flight Tools takes out the startup entry if you had ticked it.

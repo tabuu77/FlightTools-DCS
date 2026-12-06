@@ -91,12 +91,28 @@ Your old controls are kept first, in a folder called **FlightTools-before-restor
 # Performance
 
 ## What is it?
-It shows how hard your computer is working. The wiggly lines show the last minute.
+It shows how hard your computer is working. It has three pages: **Live**, **Recorder and replay**, and **My PC**. You can't break anything here. It's only for looking.
 
-## What do I look for?
+## Live
+- The boxes at the top show the CPU, graphics card, memory, disk, network and **FPS in DCS** right now.
+- The wiggly lines show the last minute.
 - **FPS in DCS** is how smooth the game is. Bigger is better.
 - If a number gets very high and stays there, your computer is working as hard as it can.
-- You can't break anything here. It's only for looking.
+
+## Recorder: how do I find my stutters?
+1. Open **Recorder and replay**.
+2. Pick how often to write a line (**1 second** shows the most) and how long to record.
+3. Press **Start recording**, then go fly. Or tick **Record every DCS session by itself**.
+4. When you're done, pick the log under **Replay a log**.
+5. Press **Play** to watch it like a time-lapse, or click a line under **Biggest stutters** to jump there. The orange line shows what everything was doing at that moment.
+
+Logs are saved in **Documents\Flight Tools\Performance logs**. They are CSV files, so Excel opens them too.
+
+## My PC
+It shows what's inside your computer: processor, motherboard, each memory stick, graphics card, drives and screens. Press **Copy report** to paste it in Discord. Serial numbers are never in it.
+
+## Why can't I see my live RAM timings or CPU temperature?
+Programs like CPU-Z install a special driver to read those. A driver like that is a security risk, so Flight Tools never installs one. Instead, **My PC** shows the timings the memory maker rates the stick for, worked out from its part number.
 
 # Cleanup
 

@@ -82,7 +82,15 @@ case "$MODE" in
       ln -sfn "$ROOT/$lane" "$SITE/dcs-flight-tools/updates/$lane"
       finish "$ROOT/$lane"
     done
-    printf 'Options -Indexes\n' > "$SITE/dcs-flight-tools/updates/.htaccess"
+    # Installer downloads go through the counter (count/index.php), which tallies them and hands over the same file.
+    # latest.json and its signature are served directly, as before.
+    cat > "$SITE/dcs-flight-tools/updates/.htaccess" <<'HTA'
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(beta|stable)/(FlightTools-(Setup|Update)-[0-9]+(\.[0-9]+){1,3}\.exe)$ /dcs-flight-tools/count/index.php?lane=$1&file=$2 [L]
+</IfModule>
+HTA
     chmod 644 "$SITE/dcs-flight-tools/updates/.htaccess"
     # The public download page (reads beta/latest.json and links its full installer).
     for f in index.html page.js page.css; do cp -f "$HERE/download-page/$f" "$SITE/dcs-flight-tools/$f"; done
@@ -96,6 +104,14 @@ case "$MODE" in
     cp -f "$HERE/feedback/htaccess" "$SITE/dcs-flight-tools/feedback/.htaccess"
     printf "<?php return '%s';\n" "$INBOX" > "$SITE/dcs-flight-tools/feedback/config.php"
     chmod 644 "$SITE/dcs-flight-tools/feedback/index.php" "$SITE/dcs-flight-tools/feedback/.htaccess" "$SITE/dcs-flight-tools/feedback/config.php"
+    # The download counter: the script is served, the tally is kept outside the website folder.
+    STATS="$HOME/dcsflighttools_stats"
+    mkdir -p "$STATS" "$SITE/dcs-flight-tools/count"
+    chmod 700 "$STATS"
+    cp -f "$HERE/count/index.php" "$SITE/dcs-flight-tools/count/index.php"
+    cp -f "$HERE/count/htaccess" "$SITE/dcs-flight-tools/count/.htaccess"
+    printf "<?php return ['updates' => '%s', 'stats' => '%s'];\n" "$ROOT" "$STATS" > "$SITE/dcs-flight-tools/count/config.php"
+    chmod 644 "$SITE/dcs-flight-tools/count/index.php" "$SITE/dcs-flight-tools/count/.htaccess" "$SITE/dcs-flight-tools/count/config.php"
     echo "Serving beta and stable at $SITE/dcs-flight-tools/updates/"
     ;;
   *)

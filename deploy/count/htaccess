@@ -1,0 +1,8 @@
+# Flight Tools download counter (put here by deploy/publish-update.sh; don't edit on the server).
+Options -Indexes
+DirectoryIndex index.php
+# Only the counter script answers. config.php and anything else here is refused.
+Require all denied
+<FilesMatch "^(index\.php)?$">
+  Require all granted
+</FilesMatch>

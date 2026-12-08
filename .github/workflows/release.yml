@@ -165,6 +165,7 @@ jobs:
           scp -r $OPTS -P "$SSH_PORT" deploy/download-page "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/"
           scp -r $OPTS -P "$SSH_PORT" deploy/feedback "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/"
           scp -r $OPTS -P "$SSH_PORT" deploy/count "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/"
+          scp -r $OPTS -P "$SSH_PORT" deploy/site-home "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/"
           ssh $OPTS -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'bash ~/dcsflighttools_updates/publish-update.sh publish'
           # Serve the lanes from the downloads site (safe to repeat; skipped until that site exists in hPanel).
           ssh $OPTS -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" '[ -d ~/domains/downloads.openhangar.net/public_html ] && bash ~/dcsflighttools_updates/publish-update.sh link ~/domains/downloads.openhangar.net/public_html || echo "::warning::downloads.openhangar.net site not found; updates are published but not served yet."'

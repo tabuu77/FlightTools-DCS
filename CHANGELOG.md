@@ -2,6 +2,10 @@
 <!-- Shown on the app's Update notes tab. Newest first. Add a line under the top date for every change that ships;
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
+## 8 Dec 2026
+- Website: new front page at downloads.openhangar.net.
+- Website: downloads are now counted (totals only; addresses are never stored).
+
 ## 6 Dec 2026
 - Performance has three pages now: Live, Recorder and replay, and My PC.
 - Live: new disk, network, CPU clock, graphics card clock, power and fan readings, plus video memory, disk and network graphs.

@@ -1,0 +1,77 @@
+:root { color-scheme: dark; --ink: #e8e8e8; --muted: #b5b5b5; --panel: #3a3a3a; --amber: #e0a030; --green: #4cc37a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #262626; color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
+a { color: inherit; }
+
+.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: #000; border-bottom: 1px solid #111; padding: 12px 20px; }
+.brand { font-weight: 700; letter-spacing: 3px; font-size: 13px; color: var(--muted); }
+.bar nav a { margin-left: 18px; text-decoration: none; font-size: 14px; color: var(--muted); }
+.bar nav a:hover { color: #fff; }
+
+.hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 40px; justify-content: center;
+  padding: 70px 20px 80px; background: radial-gradient(ellipse at 30% 40%, #3a3a3a 0%, #1b1b1b 60%, #0d0d0d 100%); border-bottom: 1px solid #000; }
+.hero-text { max-width: 560px; position: relative; z-index: 1; }
+.kicker { margin: 0 0 10px; font-size: 12px; letter-spacing: 3px; color: var(--amber); font-weight: 600; }
+
+/* The name, filled with a waving American flag (same idea as the app's title). */
+.flag { margin: 0; font-size: clamp(44px, 8vw, 84px); line-height: 1.02; font-weight: 800; letter-spacing: -1px;
+  background:
+    linear-gradient(#2a3f7a, #2a3f7a) 0 0 / 38% 54% no-repeat,
+    repeating-linear-gradient(180deg, #c8202f 0 7.7%, #f4f4f4 7.7% 15.4%);
+  background-size: 38% 54%, 100% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #000) drop-shadow(0 6px 18px rgba(0,0,0,.6));
+  animation: wave 5s ease-in-out infinite; }
+@keyframes wave {
+  0%, 100% { background-position: 0 0, 0 0; transform: skewY(0deg); }
+  50% { background-position: 4px 3px, 0 6px; transform: skewY(-1.2deg); }
+}
+
+.lead { font-size: 19px; color: #d6d6d6; margin: 18px 0 26px; }
+.go { display: inline-block; background: linear-gradient(#b8b8b8, #8f8f8f); color: #000; text-decoration: none; font-weight: 700;
+  padding: 14px 28px; border: 1px solid #000; border-radius: 6px; box-shadow: 0 0 0 1px #555 inset, 0 8px 24px rgba(0,0,0,.5);
+  transition: transform .12s ease, background .12s ease; }
+.go:hover { background: linear-gradient(#d2d2d2, #a6a6a6); transform: translateY(-1px); }
+.fine { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+/* A little radar scope */
+.radar { flex: 0 0 auto; width: 280px; height: 280px; border-radius: 50%; position: relative; border: 2px solid #1d3a26;
+  background:
+    radial-gradient(circle, transparent 0 24%, rgba(76,195,122,.18) 24.5% 25%, transparent 25.5% 49%, rgba(76,195,122,.18) 49.5% 50%, transparent 50.5% 74%, rgba(76,195,122,.18) 74.5% 75%, transparent 75.5%),
+    linear-gradient(transparent 49.7%, rgba(76,195,122,.2) 49.7% 50.3%, transparent 50.3%),
+    linear-gradient(90deg, transparent 49.7%, rgba(76,195,122,.2) 49.7% 50.3%, transparent 50.3%),
+    radial-gradient(circle, #0f1f15, #050a07);
+  box-shadow: 0 0 40px rgba(76,195,122,.15), inset 0 0 30px #000; }
+.sweep { position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(76,195,122,.55), rgba(76,195,122,0) 22%, transparent);
+  animation: spin 4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.blip { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green);
+  animation: blip 4s linear infinite; }
+.b1 { top: 28%; left: 62%; animation-delay: .4s; }
+.b2 { top: 58%; left: 30%; animation-delay: 2.3s; }
+.b3 { top: 70%; left: 66%; animation-delay: 1.4s; }
+@keyframes blip { 0% { opacity: 1; } 60% { opacity: .1; } 100% { opacity: 1; } }
+
+main { max-width: 1040px; margin: 0 auto; padding: 20px 20px 40px; }
+.section { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: var(--amber); margin: 44px 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.grid.two { grid-template-columns: repeat(2, 1fr); }
+.card { background: linear-gradient(#444, #383838); border: 1px solid #000; border-radius: 8px; padding: 16px 18px;
+  border-top: 3px solid var(--amber); transition: transform .15s ease, box-shadow .15s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+.card.plain { border-top-color: var(--green); }
+.card h3 { margin: 0 0 6px; font-size: 18px; }
+.card p { margin: 0; color: #d0d0d0; font-size: 15px; }
+.cta { text-align: center; margin: 54px 0 10px; }
+
+footer { background: #000; color: #8a8a8a; font-size: 12px; text-align: center; padding: 18px 16px; }
+
+@media (max-width: 760px) {
+  .hero { flex-direction: column; padding-top: 40px; }
+  .radar { width: 200px; height: 200px; }
+  .grid.two { grid-template-columns: 1fr; }
+  .bar nav a { margin-left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .flag, .sweep, .blip { animation: none; } }

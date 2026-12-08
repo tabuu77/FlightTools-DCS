@@ -112,6 +112,12 @@ HTA
     cp -f "$HERE/count/htaccess" "$SITE/dcs-flight-tools/count/.htaccess"
     printf "<?php return ['updates' => '%s', 'stats' => '%s'];\n" "$ROOT" "$STATS" > "$SITE/dcs-flight-tools/count/config.php"
     chmod 644 "$SITE/dcs-flight-tools/count/index.php" "$SITE/dcs-flight-tools/count/.htaccess" "$SITE/dcs-flight-tools/count/config.php"
+    # The site's front page (replaces the host's "Coming soon" placeholder). Only index.html and home.css are written;
+    # nothing else in the website folder is touched.
+    cp -f "$HERE/site-home/index.html" "$SITE/index.html"
+    cp -f "$HERE/site-home/home.css" "$SITE/home.css"
+    chmod 644 "$SITE/index.html" "$SITE/home.css"
+    [ ! -e "$SITE/index.php" ] || echo "::warning::$SITE has an index.php, which may show instead of the new front page."
     echo "Serving beta and stable at $SITE/dcs-flight-tools/updates/"
     ;;
   *)

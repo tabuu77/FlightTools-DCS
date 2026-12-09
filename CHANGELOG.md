@@ -2,6 +2,9 @@
 <!-- Shown on the app's Update notes tab. Newest first. Add a line under the top date for every change that ships;
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
+## 9 Dec 2026
+- Help: new DCS patch notes page. Press Load to read the newest DCS updates from ED's website, with a button to open each one on ED's site. Nothing is fetched until you press Load.
+
 ## 8 Dec 2026
 - Website: new front page at downloads.openhangar.net.
 - Website: downloads are now counted (totals only; addresses are never stored).

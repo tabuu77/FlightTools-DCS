@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using FlightTools.Launcher;
 
 namespace FlightTools.Views;
 
@@ -60,8 +61,74 @@ public partial class HelpView : UserControl
             else
                 Body.Children.Add(Para(line, 15, FontWeights.Normal, new Thickness(0, 3, 0, 3)));
         }
+        if (_sections[i].Title == PatchNotesTitle) AddPatchNotes();
         Scroller.ScrollToTop();
     }
+
+    // "DCS patch notes": ED's changelog, fetched only when the player presses Load. Shown as plain text.
+    private const string PatchNotesTitle = "DCS patch notes";
+    private List<DcsChangelog.Update>? _patchNotes;
+    private string _patchStatus = "";
+    private bool _loading;
+
+    private void AddPatchNotes()
+    {
+        var row = new WrapPanel { Margin = new Thickness(0, 12, 0, 4) };
+        var load = new Button { Content = _patchNotes == null ? "Load" : "Load again", MinWidth = 90, IsEnabled = !_loading,
+            ToolTip = "Reads ED's changelog page now. Nothing is fetched until you press this." };
+        load.SetResourceReference(StyleProperty, "PresetButton");
+        load.Click += async (_, _) => await LoadPatchNotes();
+        var site = new Button { Content = "Open ED's changelog", MinWidth = 90, ToolTip = "Opens ED's changelog page in your web browser." };
+        site.SetResourceReference(StyleProperty, "PresetButton");
+        site.Click += (_, _) => DcsChangelog.Open(DcsChangelog.PageUrl);
+        row.Children.Add(load);
+        row.Children.Add(site);
+        Body.Children.Add(row);
+        if (_patchStatus.Length > 0) Body.Children.Add(Para(_patchStatus, 15, FontWeights.Normal, new Thickness(0, 3, 0, 3)));
+        if (_patchNotes == null) return;
+        foreach (var u in _patchNotes)
+        {
+            var title = "DCS " + u.Version + (u.Date.Length > 0 ? "  (" + u.Date + ")" : "");
+            Body.Children.Add(new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 4), TextWrapping = TextWrapping.Wrap });
+            if (u.Notes.Count == 0)
+                Body.Children.Add(Plain("Notes not shown here. Use the button below to read them on ED's site.", new Thickness(0, 3, 0, 3)));
+            foreach (var n in u.Notes) Body.Children.Add(Plain("•  " + n, new Thickness(10, 3, 0, 3)));
+            var open = new Button { Content = "Open on ED's site", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
+                ToolTip = "Opens this update's notes on ED's website in your web browser." };
+            open.SetResourceReference(StyleProperty, "PresetButton");
+            var link = u.Link;
+            open.Click += (_, _) => DcsChangelog.Open(link);
+            Body.Children.Add(open);
+        }
+    }
+
+    private async Task LoadPatchNotes()
+    {
+        if (_loading) return;
+        _loading = true;
+        _patchStatus = "Loading ED's changelog…";
+        Redraw();
+        try
+        {
+            _patchNotes = await DcsChangelog.LoadAsync(5);
+            _patchStatus = $"Newest {_patchNotes.Count} DCS updates, read from ED's site at {DateTime.Now:HH:mm}.";
+        }
+        catch (Exception)
+        {
+            _patchStatus = "Couldn't read ED's changelog right now (no internet, or ED changed their page). Press Open ED's changelog to read it in your browser.";
+        }
+        _loading = false;
+        Redraw();
+    }
+
+    private void Redraw()
+    {
+        if (Sections.SelectedItem as string == PatchNotesTitle) Sections_Changed(Sections, null!);
+    }
+
+    // Text from ED's page: shown exactly as plain text, never as **bold** or links.
+    private static TextBlock Plain(string text, Thickness margin) =>
+        new() { Text = text, FontSize = 15, TextWrapping = TextWrapping.Wrap, Margin = margin };
 
     // A wrapped paragraph; **text** becomes bold.
     private static TextBlock Para(string text, double size, FontWeight weight, Thickness margin)

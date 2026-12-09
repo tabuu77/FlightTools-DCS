@@ -229,6 +229,23 @@ Only what you see in the **Exactly what will be sent** box. If **Add my Flight T
 ## It says Not sent. What now?
 Check your internet and try again in a minute. If you sent a lot of messages, wait an hour.
 
+# DCS patch notes
+
+## What is this?
+It shows what changed in the newest DCS updates. The notes come from ED's website (ED makes DCS).
+
+## How do I see them?
+1. Press **Load**. Flight Tools reads ED's changelog page and shows the newest 5 updates.
+2. Want the full notes or pictures? Press **Open on ED's site** under an update. Your web browser opens ED's page.
+3. Press **Load again** later to check for newer ones.
+
+## Does it go online by itself?
+No. It only goes to ED's website when you press **Load**. It sends nothing about you, just a normal web request.
+
+## It says it couldn't read ED's page
+- Check your internet.
+- ED may have changed their page. Press **Open ED's changelog** to read it in your browser instead.
+
 # Updates
 
 ## How do I get the newest version?

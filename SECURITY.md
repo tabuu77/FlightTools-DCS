@@ -16,7 +16,7 @@ and how each one is defended. Review date: 21 Nov 2026.
 ## Rules
 
 1. **Almost no internet.** Flight Tools goes online only for its own update check, when you press the Launcher's
-   check button, and when you press *Send* on the Feedback tab.
+   check button, when you press *Send* on the Feedback tab, and when you press *Load* under Help > DCS patch notes.
 
    *Feedback* sends one message (kind, your text, an optional contact, and, if ticked, the app version, current
    aircraft and Windows version) to `https://downloads.openhangar.net/dcs-flight-tools/feedback/`. The tab shows
@@ -46,6 +46,13 @@ and how each one is defended. Review date: 21 Nov 2026.
    It is HTTPS-only, goes only to `api.github.com/repos/<fixed project>/releases/latest`, refuses redirects,
    sends no cookies or credentials, reads at most 1 MB, uses only the version tag, and downloads or runs nothing.
    "Download page" opens a fixed, hard-coded project page, never a link from the answer.
+
+   *DCS patch notes* (Help tab) reads ED's public changelog page `https://www.digitalcombatsimulator.com/en/news/changelog/`
+   only when you press *Load* (`Launcher/DcsChangelog.cs`). HTTPS only, no cookies or credentials, redirects followed
+   only on that same host over HTTPS, 3 MB cap. The page is never rendered as a web page and nothing from it runs:
+   tags are stripped and the notes are shown as plain text. "Open on ED's site" links are rebuilt from the version
+   number (digits and dots only) and checked to be `https://www.digitalcombatsimulator.com/en/news/changelog/...`
+   before the browser opens them.
 2. **DCS link is localhost only and one-way.** The UDP listener binds to 127.0.0.1, drops packets from any other
    address or over 16 KB, and never sends anything back. The Lua side never reads from the socket.
    The CH-47F waypoint loader takes its requests from a file instead (`waypoints\request.txt`): only fixed words

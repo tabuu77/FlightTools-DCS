@@ -16,11 +16,11 @@ A free, open-source companion app for DCS World on Windows, for VR and flat-scre
 
 ## Privacy
 
-Your logbook and settings stay on your PC. Flight Tools only goes online to check for updates (untick **Auto** to stop the automatic check) and to send a Feedback message when you press Send. No accounts, no tracking, no ads. Full details are on the [download page](https://downloads.openhangar.net/dcs-flight-tools/) under Privacy.
+Your logbook and settings stay on your PC. Flight Tools only goes online to check for updates (untick **Auto** to stop the automatic check) to send a Feedback message when you press Send, and to read ED's DCS changelog when you press Load under Help > DCS patch notes. No accounts, no tracking, no ads. Full details are on the [download page](https://downloads.openhangar.net/dcs-flight-tools/) under Privacy.
 
 ## Security rules
 
-1. Online only for the update check, a Feedback message you send, and the Launcher's tool check.
+1. Online only for the update check, a Feedback message you send, the Launcher's tool check, and ED's changelog when you press Load (shown as plain text).
 2. Updates are signed; the app refuses any update whose signature doesn't match the key built into it.
 3. DCS talks to the app on 127.0.0.1 only. The waypoint script accepts only waypoint entries from the app, nothing else.
 4. Nothing in the DCS install folder changes; Saved Games\DCS\Scripts\Export.lua gets one added line.

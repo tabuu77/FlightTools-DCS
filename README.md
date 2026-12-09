@@ -31,7 +31,7 @@ See [SECURITY.md](SECURITY.md) to report a problem.
 
 ## Code signing policy
 
-Free code signing for Windows releases is provided by [SignPath.io](https://about.signpath.io/), with a certificate by the [SignPath Foundation](https://signpath.org/) (application pending).
+Windows releases are not code-signed yet, so Windows may show "Unknown publisher". We plan to reapply for free signing from the [SignPath Foundation](https://signpath.org/) once the project is better known. Until then, check each installer's SHA-256 against the one on the Releases page.
 
 - Committers and reviewers: tabuu77
 - Approvers: tabuu77

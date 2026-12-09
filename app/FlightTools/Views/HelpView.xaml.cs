@@ -92,7 +92,15 @@ public partial class HelpView : UserControl
             Body.Children.Add(new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 4), TextWrapping = TextWrapping.Wrap });
             if (u.Notes.Count == 0)
                 Body.Children.Add(Plain("Notes not shown here. Use the button below to read them on ED's site.", new Thickness(0, 3, 0, 3)));
-            foreach (var n in u.Notes) Body.Children.Add(Plain("•  " + n, new Thickness(10, 3, 0, 3)));
+            foreach (var n in u.Notes)
+            {
+                if (n.StartsWith("## ", StringComparison.Ordinal))
+                    Body.Children.Add(new TextBlock { Text = n[3..], FontSize = 16, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 2) });
+                else if (n.StartsWith("- ", StringComparison.Ordinal))
+                    Body.Children.Add(Plain("•  " + n[2..], new Thickness(10, 3, 0, 3)));
+                else
+                    Body.Children.Add(Plain(n, new Thickness(0, 3, 0, 3)));
+            }
             var open = new Button { Content = "Open on ED's site", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0),
                 ToolTip = "Opens this update's notes on ED's website in your web browser." };
             open.SetResourceReference(StyleProperty, "PresetButton");
@@ -110,7 +118,7 @@ public partial class HelpView : UserControl
         Redraw();
         try
         {
-            _patchNotes = await DcsChangelog.LoadAsync(5);
+            _patchNotes = await DcsChangelog.LoadAsync(3);
             _patchStatus = $"Newest {_patchNotes.Count} DCS updates, read from ED's site at {DateTime.Now:HH:mm}.";
         }
         catch (Exception)

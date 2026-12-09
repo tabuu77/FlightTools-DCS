@@ -48,7 +48,7 @@ and how each one is defended. Review date: 21 Nov 2026.
    "Download page" opens a fixed, hard-coded project page, never a link from the answer.
 
    *DCS patch notes* (Help tab) reads ED's public changelog page `https://www.digitalcombatsimulator.com/en/news/changelog/`
-   only when you press *Load* (`Launcher/DcsChangelog.cs`). HTTPS only, no cookies or credentials, redirects followed
+   (and the newest 3 updates' own pages under `/en/news/changelog/`) only when you press *Load* (`Launcher/DcsChangelog.cs`). HTTPS only, no cookies or credentials, redirects followed
    only on that same host over HTTPS, 3 MB cap. The page is never rendered as a web page and nothing from it runs:
    tags are stripped and the notes are shown as plain text. "Open on ED's site" links are rebuilt from the version
    number (digits and dots only) and checked to be `https://www.digitalcombatsimulator.com/en/news/changelog/...`

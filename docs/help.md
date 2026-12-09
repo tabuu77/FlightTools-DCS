@@ -249,8 +249,8 @@ Yes. Untick **Auto** next to the button.
 It shows what changed in the newest DCS updates. The notes come from ED's website (ED makes DCS).
 
 ## How do I see them?
-1. Press **Load**. Flight Tools reads ED's changelog page and shows the newest 5 updates.
-2. Want the full notes or pictures? Press **Open on ED's site** under an update. Your web browser opens ED's page.
+1. Press **Load**. Flight Tools reads ED's changelog page and shows the full notes for the newest 3 updates.
+2. Want to see pictures? Press **Open on ED's site** under an update. Your web browser opens ED's page.
 3. Press **Load again** later to check for newer ones.
 
 ## Does it go online by itself?

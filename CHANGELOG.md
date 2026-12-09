@@ -4,6 +4,7 @@
 
 ## 9 Dec 2026
 - Help: new DCS patch notes page. Press Load to read the newest DCS updates from ED's website, with a button to open each one on ED's site. Nothing is fetched until you press Load.
+- Help: DCS patch notes moved to the bottom of the list, under a line.
 
 ## 8 Dec 2026
 - Website: new front page at downloads.openhangar.net.

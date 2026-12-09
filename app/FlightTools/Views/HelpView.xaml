@@ -21,11 +21,18 @@
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="Row" Padding="10,7" Margin="0,1" CornerRadius="4" Background="Transparent"
-                                                BorderBrush="Transparent" BorderThickness="1">
-                                            <ContentPresenter/>
-                                        </Border>
+                                        <StackPanel>
+                                            <!-- A line that sets DCS patch notes apart from the app's own help. -->
+                                            <Rectangle x:Name="Divider" Height="2" Fill="#000000" Margin="4,10,4,10" Visibility="Collapsed"/>
+                                            <Border x:Name="Row" Padding="10,7" Margin="0,1" CornerRadius="4" Background="Transparent"
+                                                    BorderBrush="Transparent" BorderThickness="1">
+                                                <ContentPresenter/>
+                                            </Border>
+                                        </StackPanel>
                                         <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding}" Value="DCS patch notes">
+                                                <Setter TargetName="Divider" Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="Row" Property="Background" Value="#33000000"/>
                                             </Trigger>

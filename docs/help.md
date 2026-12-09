@@ -229,6 +229,20 @@ Only what you see in the **Exactly what will be sent** box. If **Add my Flight T
 ## It says Not sent. What now?
 Check your internet and try again in a minute. If you sent a lot of messages, wait an hour.
 
+# Updates
+
+## How do I get the newest version?
+Flight Tools checks by itself. When there's a new one, the button at the top says **Update to** and a number. Press it, and say **Yes** when Windows asks.
+
+## What's new in it?
+Look at the **Update notes** tab.
+
+## Is it safe?
+Yes. Flight Tools checks that every update really comes from us before it opens it. It never installs anything until you press the button.
+
+## Can I turn the checking off?
+Yes. Untick **Auto** next to the button.
+
 # DCS patch notes
 
 ## What is this?
@@ -245,17 +259,3 @@ No. It only goes to ED's website when you press **Load**. It sends nothing about
 ## It says it couldn't read ED's page
 - Check your internet.
 - ED may have changed their page. Press **Open ED's changelog** to read it in your browser instead.
-
-# Updates
-
-## How do I get the newest version?
-Flight Tools checks by itself. When there's a new one, the button at the top says **Update to** and a number. Press it, and say **Yes** when Windows asks.
-
-## What's new in it?
-Look at the **Update notes** tab.
-
-## Is it safe?
-Yes. Flight Tools checks that every update really comes from us before it opens it. It never installs anything until you press the button.
-
-## Can I turn the checking off?
-Yes. Untick **Auto** next to the button.

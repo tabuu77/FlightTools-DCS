@@ -4,7 +4,8 @@
 // Every installer download (the full Setup from the download page, and the small Update the app fetches) is sent
 // here by updates/.htaccess. This adds one line to a tally OUTSIDE the website folder, then hands over the file.
 //   * Only our own installer names in the beta or stable lane; anything else is refused.
-//   * The address is never stored: only a salted, shortened hash of it (the salt never leaves the server), so
+//   * The address and User-Agent are never stored: only a salted, shortened hash of the address (the salt never
+//     leaves the server), the time, and a rough type (app, browser, bot or other). So
 //     different computers can be counted without keeping who they are.
 //   * The installer is sent unchanged; the app still checks its SHA-256 against the signed list.
 //   * no-store, so Cloudflare passes every download through instead of serving its own copy (which would go uncounted).
@@ -55,9 +56,15 @@ if ($method === 'GET') {
         $saltFile = $dir . '/.salt';
         if (!is_file($saltFile)) { file_put_contents($saltFile, bin2hex(random_bytes(32)), LOCK_EX); chmod($saltFile, 0600); }
         $who = substr(hash_hmac('sha256', $ip, (string)file_get_contents($saltFile)), 0, 16);
-        // One line: day, kind, lane, version, hashed sender. Never the address.
+        // One line: day, kind, lane, version, hashed sender, time (UTC), and a rough sender type
+        // (app, browser, bot or other) taken from the User-Agent. Never the address or the User-Agent itself.
         $version = substr($file, strlen('FlightTools-' . $m[1] . '-'), -4);
-        $line = gmdate('Y-m-d') . ' ' . strtolower($m[1]) . ' ' . $lane . ' ' . $version . ' ' . $who . "\n";
+        $ua = strtolower((string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        if (str_starts_with($ua, 'flighttools')) $agent = 'app';
+        elseif ($ua === '' || preg_match('/bot|crawl|spider|slurp|preview|scan|monitor|headless|curl|wget|python|go-http|java|libwww|httpclient|okhttp|axios|node-fetch|powershell/', $ua)) $agent = 'bot';
+        elseif (preg_match('/mozilla\/5\.0/', $ua)) $agent = 'browser';
+        else $agent = 'other';
+        $line = gmdate('Y-m-d') . ' ' . strtolower($m[1]) . ' ' . $lane . ' ' . $version . ' ' . $who . ' ' . gmdate('H:i') . ' ' . $agent . "\n";
         file_put_contents($dir . '/downloads.log', $line, FILE_APPEND | LOCK_EX);
     } catch (Throwable $e) { }
 }

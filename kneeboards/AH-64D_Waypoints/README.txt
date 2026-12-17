@@ -1,4 +1,4 @@
-AH-64D Apache: Waypoints - Kneeboard Guide  v1.1
+AH-64D Apache: Waypoints - Kneeboard Guide  v1.2
 ================================================
 
 A 6-page kneeboard guide for the DCS AH-64D Apache. It covers how to:
@@ -28,6 +28,8 @@ A printable PDF copy is included.
 NOTES
  - All steps were checked against the official DCS AH-64D Flight Manual
    (EN, August 2026 edition, pages 294-319).
- - The MPD drawings are our own simplified sketches (not to scale).
+ - Cockpit pictures are in-game screenshots of the DCS AH-64D, (c) Eagle Dynamics,
+   used to help players. They are not covered by Flight Tools' MIT licence.
+   The cursor and TADS drawings are our own sketches.
  - DCS updates can move or rename buttons. If a label doesn't match
    your cockpit, follow the label.

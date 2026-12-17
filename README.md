@@ -44,4 +44,4 @@ Windows, .NET 10 SDK and Inno Setup 6: `tools/build-installer.ps1`. The app is i
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The Apache kneeboard drawings are our own; nothing from Eagle Dynamics manuals is included. DCS World is a trademark of Eagle Dynamics; this project is not affiliated with them.
+MIT, see [LICENSE](LICENSE). Exception: the Apache kneeboard's cockpit pictures (`kneeboards/AH-64D_Waypoints`, the `shot-*.jpg` files and the pages made from them) are in-game screenshots of the DCS AH-64D, © Eagle Dynamics, included to help players and not covered by the MIT licence. Nothing from Eagle Dynamics manuals is included. DCS World is a trademark of Eagle Dynamics; this project is not affiliated with them.

@@ -243,6 +243,20 @@ Yes. Flight Tools checks that every update really comes from us before it opens 
 ## Can I turn the checking off?
 Yes. Untick **Auto** next to the button.
 
+# Credits
+
+## Who made Flight Tools?
+Flight Tools for DCS is a free, open-source helper made by tabuu77, with help from Claude (an AI from Anthropic). It's shared under the MIT licence.
+
+## Pictures in the Apache kneeboard
+The cockpit pictures in the AH-64D waypoint guide are screenshots taken in DCS World. The AH-64D cockpit and DCS World are © Eagle Dynamics. They're shown only to help players learn the buttons.
+
+## DCS patch notes
+The notes on the DCS patch notes page come from Eagle Dynamics' website.
+
+## Other names
+DCS World is a trademark of Eagle Dynamics. Flight Tools is not made by or connected to Eagle Dynamics.
+
 # DCS patch notes
 
 ## What is this?

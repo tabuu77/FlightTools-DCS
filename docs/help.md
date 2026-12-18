@@ -246,7 +246,7 @@ Yes. Untick **Auto** next to the button.
 # Credits
 
 ## Who made Flight Tools?
-Flight Tools for DCS is a free, open-source helper made by tabuu77, with help from Claude (an AI from Anthropic). It's shared under the MIT licence.
+Flight Tools for DCS is a free, open-source helper made by tabuu77. It's shared under the MIT licence.
 
 ## Pictures in the Apache kneeboard
 The cockpit pictures in the AH-64D waypoint guide are screenshots taken in DCS World. The AH-64D cockpit and DCS World are © Eagle Dynamics. They're shown only to help players learn the buttons.

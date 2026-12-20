@@ -37,6 +37,8 @@ public partial class HelpView : UserControl
         if (_sections.Count > 0) Sections.SelectedIndex = 0;
     }
 
+    private void GetLogs_Click(object sender, RoutedEventArgs e) => LogsStatus.Text = FlightTools.Setup.LogBundle.Make();
+
     // Opens a section by its title (e.g. from another tab's help button).
     public void Show(string title)
     {

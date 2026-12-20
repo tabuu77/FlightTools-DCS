@@ -281,6 +281,17 @@ Yes. Flight Tools checks that every update really comes from us before it opens 
 ## Can I turn the checking off?
 Yes. Untick **Auto** next to the button.
 
+# Sending your logs
+
+## Something isn't working. What do I send?
+1. Open **Help!**.
+2. Press **Get my logs** (bottom left).
+3. A zip called **FlightTools-logs-** plus the date appears on your Desktop.
+4. Drop it in Discord or attach it when you ask for help.
+
+## What's in it?
+Flight Tools' crash log (if it ever crashed), DCS's newest **dcs.log**, and a small info file with the Flight Tools and Windows version. Your Windows user name is blanked out. Nothing is sent anywhere; you choose who gets the zip.
+
 # Credits
 
 ## Who made Flight Tools?

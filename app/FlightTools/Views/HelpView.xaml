@@ -12,6 +12,12 @@
                 Effect="{DynamicResource Glow}" TextElement.Foreground="#000000">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Help!" FontSize="22" FontWeight="SemiBold" Margin="4,0,0,8"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="4,8,4,0">
+                    <Button Style="{DynamicResource NeutralButton}" Content="Get my logs" Click="GetLogs_Click" HorizontalAlignment="Stretch" Margin="0"
+                            ToolTip="Saves Flight Tools' crash log and DCS's newest dcs.log in one zip on your Desktop, to share when you ask for help. Your Windows user name is blanked out. Nothing is sent anywhere."/>
+                    <TextBlock x:Name="LogsStatus" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="Something not working? Press this and share the zip it puts on your Desktop."/>
+                </StackPanel>
                 <ListBox x:Name="Sections" Background="Transparent" BorderThickness="0" FontSize="16" FontFamily="Segoe UI"
                          SelectionChanged="Sections_Changed" ToolTip="Pick what you need help with.">
                     <ListBox.ItemContainerStyle>

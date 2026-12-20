@@ -21,6 +21,8 @@ public static class LogBundle
                 .OrderByDescending(File.GetLastWriteTimeUtc)
                 .FirstOrDefault();
             if (dcs != null) files.Add(("dcs.log", dcs));
+            var server = ServerLog.Newest();
+            if (server != null) files.Add(("server-" + Path.GetFileName(server), server));
 
             var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             var zipPath = Path.Combine(desktop, $"FlightTools-logs-{DateTime.Now:yyyyMMdd-HHmm}.zip");

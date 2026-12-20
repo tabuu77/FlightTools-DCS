@@ -53,6 +53,66 @@
                             ToolTip="Opens DCS's own repair tool, which checks every file and fixes broken ones."/>
                 </WrapPanel>
 
+                <!-- My server's dcs.log: a home server folder, SSH (VPS / Linux) or FTP (rented hosts) -->
+                <TextBlock Style="{DynamicResource Label}" Text="MY SERVER LOG" Margin="0,16,0,0"/>
+                <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6"
+                           Text="Run your own DCS server, rented or at home? Get its dcs.log in one click."/>
+                <WrapPanel>
+                    <Button Style="{DynamicResource PresetButton}" Content="Get server log" Click="ServerLogGet_Click"
+                            ToolTip="Copies dcs.log from your server to Documents\Flight Tools\Server logs."/>
+                    <Button Style="{DynamicResource PresetButton}" Content="Open" Click="ServerLogOpen_Click"
+                            ToolTip="Opens the newest server log you got."/>
+                    <Button Style="{DynamicResource PresetButton}" Content="Set up" Click="ServerLogSetup_Click"
+                            ToolTip="Tell Flight Tools where your server is. You only do this once."/>
+                </WrapPanel>
+                <TextBlock x:Name="ServerLogStatus" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <StackPanel x:Name="ServerLogSetup" Visibility="Collapsed" Margin="0,8,0,0">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Text="Where is your server?"/>
+                    <RadioButton x:Name="SlFolder" GroupName="SlKind" Margin="0,4,0,0" Checked="SlKind_Checked"
+                                 Content="At home, on my network (a shared folder)"/>
+                    <RadioButton x:Name="SlSsh" GroupName="SlKind" Margin="0,2,0,0" Checked="SlKind_Checked"
+                                 Content="A VPS or Linux server (SSH with a key)"/>
+                    <RadioButton x:Name="SlFtp" GroupName="SlKind" Margin="0,2,0,0" Checked="SlKind_Checked"
+                                 Content="A rented DCS host (FTP)"/>
+
+                    <StackPanel x:Name="SlFolderPanel" Margin="0,6,0,0">
+                        <TextBlock FontSize="12" Text="Folder with dcs.log (or the file itself)"/>
+                        <TextBox x:Name="SlFolderPath" FontSize="13" ToolTip="For example \\SERVER\Users\dcs\Saved Games\DCS.server\Logs"/>
+                    </StackPanel>
+                    <StackPanel x:Name="SlRemotePanel" Margin="0,6,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="70"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontSize="12" Text="Server address"/>
+                                <TextBox x:Name="SlHost" FontSize="13" ToolTip="The name or IP address of your server, for example my-server.example.com or 203.0.113.5"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock FontSize="12" Text="Port"/>
+                                <TextBox x:Name="SlPort" FontSize="13" ToolTip="Leave empty for the usual one (SSH 22, FTP 21)."/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock FontSize="12" Text="User name" Margin="0,4,0,0"/>
+                        <TextBox x:Name="SlUser" FontSize="13"/>
+                        <TextBlock FontSize="12" Text="Path to dcs.log on the server" Margin="0,4,0,0"/>
+                        <TextBox x:Name="SlRemote" FontSize="13"
+                                 ToolTip="Your host's file manager or panel shows it. Often something like /Saved Games/DCS.server/Logs/dcs.log"/>
+                        <StackPanel x:Name="SlKeyPanel" Margin="0,4,0,0">
+                            <TextBlock FontSize="12" Text="Private key file"/>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource NeutralButton}" Margin="6,0,0,0" Content="Browse..." Click="SlKeyBrowse_Click"/>
+                                <TextBox x:Name="SlKey" FontSize="13" ToolTip="The private key your server accepts. Leave empty to use your usual key in your user folder's .ssh folder."/>
+                            </DockPanel>
+                        </StackPanel>
+                        <StackPanel x:Name="SlPasswordPanel" Margin="0,4,0,0">
+                            <TextBlock FontSize="12" Text="Password"/>
+                            <PasswordBox x:Name="SlPassword" FontSize="13" ToolTip="Locked with Windows' own encryption, only this Windows user can unlock it. Leave empty to keep the saved one."/>
+                            <CheckBox x:Name="SlFtps" Margin="0,4,0,0" IsChecked="True" Content="Encrypted (FTPS). Untick only if your host has plain FTP."/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Button Style="{DynamicResource NeutralButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="Save" Click="SlSave_Click"
+                            ToolTip="Saves these settings on this PC. Then press Get server log."/>
+                </StackPanel>
+
                 <!-- How the Flight Tools window behaves: the tray icon next to the clock, hiding while you fly, starting with Windows -->
                 <TextBlock Style="{DynamicResource Label}" Text="WINDOW AND TRAY" Margin="0,16,0,0"/>
                 <CheckBox x:Name="TrayIcon" Margin="0,4,0,0" Click="Tray_Click">

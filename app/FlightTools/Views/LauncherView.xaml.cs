@@ -69,6 +69,7 @@ public partial class LauncherView : UserControl
     {
         InitializeComponent();
         Reload();
+        LoadServerLog();
         _timer.Tick += (_, _) => RefreshStatus();
         // Only look at running programs while the page is on screen.
         IsVisibleChanged += (_, e) =>
@@ -248,5 +249,90 @@ public partial class LauncherView : UserControl
         _settings.DcsPath = dlg.FileName;
         Launch.Save(_settings);
         DcsPath.Text = "DCS: " + _settings.DcsPath;
+    }
+
+    // ================================================================ my server log
+
+    private void LoadServerLog()
+    {
+        var s = FlightTools.Setup.ServerLog.Load();
+        SlFolderPath.Text = s.Folder;
+        SlHost.Text = s.Host;
+        SlPort.Text = s.Port > 0 ? s.Port.ToString() : "";
+        SlUser.Text = s.User;
+        SlRemote.Text = s.RemotePath;
+        SlKey.Text = s.KeyFile;
+        SlFtps.IsChecked = s.Ftps;
+        (s.Kind switch { FlightTools.Setup.ServerLog.Kind.Ssh => SlSsh, FlightTools.Setup.ServerLog.Kind.Ftp => SlFtp, _ => SlFolder }).IsChecked = true;
+        ShowServerKind();
+        ServerLogStatus.Text = FlightTools.Setup.ServerLog.IsSetUp(s) ? "" : "Not set up yet. Press Set up.";
+    }
+
+    private void ShowServerKind()
+    {
+        bool folder = SlFolder.IsChecked == true, ssh = SlSsh.IsChecked == true;
+        SlFolderPanel.Visibility = folder ? Visibility.Visible : Visibility.Collapsed;
+        SlRemotePanel.Visibility = folder ? Visibility.Collapsed : Visibility.Visible;
+        SlKeyPanel.Visibility = ssh ? Visibility.Visible : Visibility.Collapsed;
+        SlPasswordPanel.Visibility = !folder && !ssh ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SlKind_Checked(object sender, RoutedEventArgs e) { if (SlFolderPanel != null) ShowServerKind(); }
+
+    private void ServerLogSetup_Click(object sender, RoutedEventArgs e) =>
+        ServerLogSetup.Visibility = ServerLogSetup.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+
+    private void SlKeyBrowse_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog { Title = "Pick your SSH private key", Filter = "All files|*.*" };
+        var ssh = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ssh");
+        if (System.IO.Directory.Exists(ssh)) dlg.InitialDirectory = ssh;
+        if (dlg.ShowDialog() == true) SlKey.Text = dlg.FileName;
+    }
+
+    private void SlSave_Click(object sender, RoutedEventArgs e)
+    {
+        var s = FlightTools.Setup.ServerLog.Load();
+        s.Kind = SlSsh.IsChecked == true ? FlightTools.Setup.ServerLog.Kind.Ssh
+               : SlFtp.IsChecked == true ? FlightTools.Setup.ServerLog.Kind.Ftp
+               : FlightTools.Setup.ServerLog.Kind.Folder;
+        s.Folder = SlFolderPath.Text.Trim();
+        s.Host = SlHost.Text.Trim();
+        s.Port = int.TryParse(SlPort.Text.Trim(), out var port) && port is > 0 and < 65536 ? port : 0;
+        s.User = SlUser.Text.Trim();
+        s.RemotePath = SlRemote.Text.Trim();
+        s.KeyFile = SlKey.Text.Trim();
+        s.Ftps = SlFtps.IsChecked == true;
+        if (SlPassword.Password.Length > 0) s.PasswordLocked = FlightTools.Setup.ServerLog.Lock(SlPassword.Password);
+        SlPassword.Clear();
+        try
+        {
+            FlightTools.Setup.ServerLog.Save(s);
+            ServerLogStatus.Text = FlightTools.Setup.ServerLog.IsSetUp(s)
+                ? "Saved. Press Get server log."
+                : "Saved, but something is missing: fill in every box for your server type.";
+            if (FlightTools.Setup.ServerLog.IsSetUp(s)) ServerLogSetup.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex) { ServerLogStatus.Text = "Couldn't save: " + ex.Message; }
+    }
+
+    private bool _fetching;
+
+    private async void ServerLogGet_Click(object sender, RoutedEventArgs e)
+    {
+        if (_fetching) return;
+        _fetching = true;
+        if (sender is Button b) b.IsEnabled = false;
+        ServerLogStatus.Text = "Getting the log from your server...";
+        try { ServerLogStatus.Text = await FlightTools.Setup.ServerLog.FetchAsync(FlightTools.Setup.ServerLog.Load()); }
+        finally { _fetching = false; if (sender is Button b2) b2.IsEnabled = true; }
+    }
+
+    private void ServerLogOpen_Click(object sender, RoutedEventArgs e)
+    {
+        var newest = FlightTools.Setup.ServerLog.Newest();
+        if (newest == null) { ServerLogStatus.Text = "No server log yet. Press Get server log first."; return; }
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("notepad.exe", $"\"{newest}\"") { UseShellExecute = false }); }
+        catch (Exception ex) { ServerLogStatus.Text = "Couldn't open it: " + ex.Message; }
     }
 }

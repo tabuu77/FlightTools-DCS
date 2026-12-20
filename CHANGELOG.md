@@ -11,6 +11,7 @@
 - VR page: new "Check my VR setup" button that spots common VR problems and gives a tip for each. It changes nothing.
 - VR page: new My VR profiles bar. Save your DCS, Link and Quad Views picks under one name and switch them all with one click.
 - Help: new Get my logs button. It saves your logs in one zip on the Desktop to share when you need help.
+- Launcher: new My server log box. Get dcs.log from your own DCS server (home network folder, SSH or FTP) in one click.
 
 ## 17 Dec 2026
 - Kneeboard: the Apache waypoint guide now uses real cockpit screenshots, with orange rings and step numbers on the buttons to press.

@@ -195,6 +195,17 @@ Yes. Under **Window and tray** on the Launcher tab:
 
 Keep Flight Tools running while you fly: it does the logging and keeps your CPU preset on DCS.
 
+## My server log: get dcs.log from my own server
+If you run your own DCS server, rented or at home, Flight Tools can fetch its **dcs.log** for you.
+1. On the **Launcher** tab, press **Set up** under **My server log**.
+2. Pick where your server is:
+- **At home, on my network**: type the shared folder that holds dcs.log, like **\\SERVER\Saved Games\DCS.server\Logs**.
+- **A VPS or Linux server**: server address, user name, the path to dcs.log, and your SSH private key file. It uses Windows' own SSH, so nothing extra to install.
+- **A rented DCS host**: server address, user name, password and the path to dcs.log from your host's panel. Leave **Encrypted (FTPS)** ticked unless your host only has plain FTP.
+3. Press **Save**, then **Get server log**. **Open** shows the newest one.
+
+Logs are saved in **Documents\Flight Tools\Server logs**. Your password is locked with Windows' own encryption and only goes to your server.
+
 # Waypoints
 
 ## What is it?
@@ -290,7 +301,7 @@ Yes. Untick **Auto** next to the button.
 4. Drop it in Discord or attach it when you ask for help.
 
 ## What's in it?
-Flight Tools' crash log (if it ever crashed), DCS's newest **dcs.log**, and a small info file with the Flight Tools and Windows version. Your Windows user name is blanked out. Nothing is sent anywhere; you choose who gets the zip.
+Flight Tools' crash log (if it ever crashed), DCS's newest **dcs.log**, your newest server log (if you got one from the Launcher), and a small info file with the Flight Tools and Windows version. Your Windows user name is blanked out. Nothing is sent anywhere; you choose who gets the zip.
 
 # Credits
 

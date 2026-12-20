@@ -72,7 +72,7 @@ public partial class PerformanceView : UserControl
         else StopPlay();
         if (TabPc.IsChecked == true && _pcSections == null) ReadPc();
         VrPage.Visibility = TabVr.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (TabVr.IsChecked == true) RefreshVr();
+        if (TabVr.IsChecked == true) { RefreshVr(); RefreshLink(); }
     }
 
     // ================================================================ VR presets
@@ -102,6 +102,34 @@ public partial class PerformanceView : UserControl
                 : "Your own settings are in use.");
     }
 
+    private void RefreshLink(string? status = null)
+    {
+        bool meta = FlightTools.Tuning.LinkPresets.MetaInstalled();
+        var chosen = FlightTools.Tuning.LinkPresets.Chosen();
+        LinkPresetList.ItemsSource = FlightTools.Tuning.LinkPresets.All
+            .Select(p => new VrRow(p.Name, p.Hint, p.Name == chosen ? "on" : "off")).ToList();
+        LinkPresetList.IsEnabled = meta;
+        LinkNow.Text = meta ? "Now: " + FlightTools.Tuning.LinkPresets.Describe() : "";
+        LinkStatus.Text = status
+            ?? (!meta ? "Meta Quest Link isn't installed on this PC, so there is nothing to set here."
+                : chosen != null ? $"{chosen} is set. Restore puts your own Link settings back."
+                : "Your own Link settings are in use.");
+    }
+
+    private void LinkPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Content: string name }) return;
+        var preset = FlightTools.Tuning.LinkPresets.All.First(p => p.Name == name);
+        RefreshLink(FlightTools.Tuning.LinkPresets.Apply(preset));
+    }
+
+    private async void LinkRestore_Click(object sender, RoutedEventArgs e)
+    {
+        if (!FlightTools.Tuning.LinkPresets.HasBackup) { RefreshLink("Nothing to restore. Flight Tools hasn't changed your Link settings."); return; }
+        if (!await MainWindow.Ask("Put back your Link settings from before the first Link preset?", "Restore")) return;
+        RefreshLink(FlightTools.Tuning.LinkPresets.Restore());
+    }
+
     private void VrPreset_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Content: string name }) return;
@@ -116,7 +144,7 @@ public partial class PerformanceView : UserControl
         RefreshVr(FlightTools.Tuning.VrPresets.Restore());
     }
 
-    private void VrRefresh_Click(object sender, RoutedEventArgs e) => RefreshVr();
+    private void VrRefresh_Click(object sender, RoutedEventArgs e) { RefreshVr(); RefreshLink(); }
 
     // ================================================================ sampling (Live and Recorder)
 

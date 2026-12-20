@@ -126,6 +126,13 @@ Presets only change shadows, clouds, visibility, grass, trees, a few effects and
 
 The first time you pick a preset, Flight Tools saves a copy of your own settings. **Restore my settings** puts that copy back exactly, so nothing is lost.
 
+## VR: Quest Link and Air Link settings
+If you fly with a Meta Quest, the **Meta Quest Link / Air Link** box sets the streaming settings people usually change in the Oculus Debug Tool.
+- **Cable**: for a USB cable. A high, steady bitrate for the sharpest picture.
+- **Air Link**: for Wi-Fi. Meta picks the bitrate so the picture doesn't break up.
+
+Both also use a wider encode and quality sharpening. They take effect the next time you start Link. **Now** shows what's set at the moment. **Restore my Link settings** puts your own settings back exactly. Refresh rate and render resolution are still set in the Meta Horizon Link app.
+
 # Cleanup
 
 ## What is it?

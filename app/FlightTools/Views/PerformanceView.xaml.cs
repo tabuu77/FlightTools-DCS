@@ -72,7 +72,7 @@ public partial class PerformanceView : UserControl
         else StopPlay();
         if (TabPc.IsChecked == true && _pcSections == null) ReadPc();
         VrPage.Visibility = TabVr.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (TabVr.IsChecked == true) { RefreshVr(); RefreshLink(); RefreshQv(); }
+        if (TabVr.IsChecked == true) { RefreshVr(); RefreshLink(); RefreshQv(); RefreshProfiles(); }
     }
 
     // ================================================================ VR presets
@@ -179,6 +179,56 @@ public partial class PerformanceView : UserControl
         }).ToList();
         int tips = found.Count(f => f.Level == FlightTools.Tuning.VrChecker.Level.Tip);
         VrCheckNote.Text = tips == 0 ? "All good. Nothing to fix." : $"{tips} thing(s) worth a look. Nothing was changed.";
+    }
+
+    private string? _profile;   // the lit profile (last applied or saved)
+
+    private void RefreshProfiles(string? status = null)
+    {
+        var list = FlightTools.Tuning.VrProfiles.Load();
+        if (_profile != null && !list.Any(p => p.Name == _profile)) _profile = null;
+        ProfileButtons.Children.Clear();
+        foreach (var p in list)
+        {
+            var b = new Button
+            {
+                Content = p.Name,
+                Style = (Style)FindResource("PresetButton"),
+                Tag = p.Name == _profile ? "on" : "off",
+                Margin = new Thickness(0, 0, 8, 6),
+                ToolTip = FlightTools.Tuning.VrProfiles.Describe(p) + ". Click to switch to it (close DCS first).",
+            };
+            b.Click += (_, _) => ProfileApply(p);
+            ProfileButtons.Children.Add(b);
+        }
+        ProfileDelete.IsEnabled = _profile != null;
+        if (status != null) ProfileStatus.Text = status;
+        else if (list.Count == 0) ProfileStatus.Text = "No profiles yet. Pick presets below, type a name and press Save current picks.";
+        else if (string.IsNullOrEmpty(ProfileStatus.Text)) ProfileStatus.Text = "Click a profile to switch to it.";
+    }
+
+    private void ProfileApply(FlightTools.Tuning.VrProfiles.Profile p)
+    {
+        var msg = FlightTools.Tuning.VrProfiles.Apply(p);
+        if (msg.StartsWith("\"" + p.Name + "\" is on", StringComparison.Ordinal)) _profile = p.Name;
+        RefreshVr(); RefreshLink(); RefreshQv();
+        RefreshProfiles(msg);
+    }
+
+    private void ProfileSave_Click(object sender, RoutedEventArgs e)
+    {
+        var msg = FlightTools.Tuning.VrProfiles.SaveCurrent(ProfileName.Text);
+        if (msg.StartsWith("Saved", StringComparison.Ordinal)) { _profile = ProfileName.Text.Trim(); ProfileName.Text = ""; }
+        RefreshProfiles(msg);
+    }
+
+    private async void ProfileDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (_profile == null) { RefreshProfiles("Click a profile first, then Delete profile."); return; }
+        var name = _profile;
+        if (!await MainWindow.Ask($"Delete the profile \"{name}\"? Your settings stay as they are.", "Delete")) return;
+        _profile = null;
+        RefreshProfiles(FlightTools.Tuning.VrProfiles.Delete(name));
     }
 
     private void VrPreset_Click(object sender, RoutedEventArgs e)

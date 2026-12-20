@@ -9,6 +9,7 @@
 - The Cleanup tab now comes before Performance.
 - VR page: Quad Views presets (Wide, Balanced, Fast) for the free Quad Views Foveated add-on, DCS only, with an exact Restore.
 - VR page: new "Check my VR setup" button that spots common VR problems and gives a tip for each. It changes nothing.
+- VR page: new My VR profiles bar. Save your DCS, Link and Quad Views picks under one name and switch them all with one click.
 
 ## 17 Dec 2026
 - Kneeboard: the Apache waypoint guide now uses real cockpit screenshots, with orange rings and step numbers on the buttons to press.

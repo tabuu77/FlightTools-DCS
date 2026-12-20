@@ -114,6 +114,14 @@ It shows what's inside your computer: processor, motherboard, each memory stick,
 ## Why can't I see my live RAM timings or CPU temperature?
 Reading those needs a special low-level driver. Great tools like CPU-Z come with one and do it really well, so use them when you want every last detail. Flight Tools keeps things simple and never installs a driver of its own. Instead, **My PC** shows the timings the memory maker rates the stick for, worked out from its part number.
 
+## VR: My VR profiles
+At the top of the VR page you can save your favourite mix under one name and switch with one click.
+1. Pick the presets you want below (DCS, Link, Quad Views). The ones you picked light up.
+2. Type a name, like **Quest cable** or **Air Link MP**, and press **Save current picks**.
+3. Next time, close DCS and click the profile's button. Everything in it is set at once.
+
+Click a profile, then **Delete profile** to remove it from the list. Deleting never changes your settings.
+
 ## VR: one-click DCS settings for your headset
 1. Close DCS. Presets only work while DCS is closed, never while you're in the game.
 2. Open **Performance**, then **VR**.

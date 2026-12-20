@@ -71,7 +71,52 @@ public partial class PerformanceView : UserControl
         if (TabRecorder.IsChecked == true) RefreshLogs();
         else StopPlay();
         if (TabPc.IsChecked == true && _pcSections == null) ReadPc();
+        VrPage.Visibility = TabVr.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (TabVr.IsChecked == true) RefreshVr();
     }
+
+    // ================================================================ VR presets
+
+    private sealed record VrRow(string Name, string Hint, string Tag);
+    private sealed record VrLine(string Label, string Value);
+
+    private void RefreshVr(string? status = null)
+    {
+        var chosen = FlightTools.Tuning.VrPresets.Chosen();
+        VrPresetList.ItemsSource = FlightTools.Tuning.VrPresets.All
+            .Select(p => new VrRow(p.Name, p.Hint, p.Name == chosen ? "on" : "off")).ToList();
+
+        var file = FlightTools.Tuning.VrPresets.OptionsFile();
+        Dictionary<string, string> now = new();
+        try { if (file != null) now = FlightTools.Tuning.VrPresets.Read(File.ReadAllText(file)); } catch (Exception) { }
+        VrCurrent.ItemsSource = file == null ? null : FlightTools.Tuning.VrPresets.Shown
+            .Select(s => new VrLine(s.Label, FlightTools.Tuning.VrPresets.Friendly(s.Key, now.GetValueOrDefault(s.Section + "." + s.Key))))
+            .ToList();
+        VrFileNote.Text = file == null
+            ? "No DCS settings file found yet. Start DCS once, open Options and press OK."
+            : "Read from " + file;
+
+        VrStatus.Text = status
+            ?? (FlightTools.Tuning.VrPresets.DcsRunning ? "DCS is running. Close it before picking a preset."
+                : chosen != null ? $"{chosen} is set. Restore puts your own settings back."
+                : "Your own settings are in use.");
+    }
+
+    private void VrPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Content: string name }) return;
+        var preset = FlightTools.Tuning.VrPresets.All.First(p => p.Name == name);
+        RefreshVr(FlightTools.Tuning.VrPresets.Apply(preset));
+    }
+
+    private async void VrRestore_Click(object sender, RoutedEventArgs e)
+    {
+        if (!FlightTools.Tuning.VrPresets.HasBackup) { RefreshVr("Nothing to restore. Flight Tools hasn't changed your DCS settings."); return; }
+        if (!await MainWindow.Ask("Put back your DCS settings from before the first preset? Changes you made in DCS Options since then are replaced too.", "Restore")) return;
+        RefreshVr(FlightTools.Tuning.VrPresets.Restore());
+    }
+
+    private void VrRefresh_Click(object sender, RoutedEventArgs e) => RefreshVr();
 
     // ================================================================ sampling (Live and Recorder)
 

@@ -2,6 +2,9 @@
 <!-- Shown on the app's Update notes tab. Newest first. Add a line under the top date for every change that ships;
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
+## 20 Dec 2026
+- Performance: new VR page with three DCS VR presets (Smooth, Balanced, Sharp), a view of your current DCS settings, and an exact Restore of your own settings.
+
 ## 17 Dec 2026
 - Kneeboard: the Apache waypoint guide now uses real cockpit screenshots, with orange rings and step numbers on the buttons to press.
 - Help: new Credits page.

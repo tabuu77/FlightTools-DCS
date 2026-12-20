@@ -115,7 +115,7 @@ It shows what's inside your computer: processor, motherboard, each memory stick,
 Reading those needs a special low-level driver. Great tools like CPU-Z come with one and do it really well, so use them when you want every last detail. Flight Tools keeps things simple and never installs a driver of its own. Instead, **My PC** shows the timings the memory maker rates the stick for, worked out from its part number.
 
 ## VR: one-click DCS settings for your headset
-1. Close DCS.
+1. Close DCS. Presets only work while DCS is closed, never while you're in the game.
 2. Open **Performance**, then **VR**.
 3. Pick a preset: **Smooth** (most frames), **Balanced** (a good start) or **Sharp** (clearest picture, needs a strong graphics card).
 4. Start DCS and fly. Not happy? Close DCS and try another one.

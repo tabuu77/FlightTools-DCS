@@ -255,9 +255,13 @@
             <Border Grid.Column="0" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6"
                     Padding="16,12" VerticalAlignment="Top">
                 <StackPanel>
-                    <TextBlock Style="{DynamicResource Label}" Text="DCS VR PRESETS" Margin="0,0,0,4"/>
+                    <TextBlock Style="{DynamicResource Label}" Text="DCS VR PRESETS" Margin="0,0,0,6"/>
+                    <Border Background="#1E1E1E" BorderBrush="#FFB000" BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,0,0,8">
+                        <TextBlock Foreground="#FFB000" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   Text="Use these with DCS closed, not while you're in the game. Pick a preset first, then start DCS."/>
+                    </Border>
                     <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"
-                               Text="Pick one, then start DCS. Your own settings are saved the first time, and Restore puts them back exactly. Close DCS first."/>
+                               Text="Your own settings are saved the first time, and Restore puts them back exactly."/>
                     <ItemsControl x:Name="VrPresetList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

@@ -252,11 +252,11 @@
                 <ColumnDefinition Width="16"/>
                 <ColumnDefinition Width="1*" MinWidth="300"/>
             </Grid.ColumnDefinitions>
-            <controls:FtSplitter Grid.Row="1" Grid.Column="1" Key="performance.vr"/>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
+            <controls:FtSplitter Grid.Row="1" Grid.Column="1" Key="performance.vr"/>
 
             <!-- My VR profiles -->
             <Border Grid.Row="0" Grid.ColumnSpan="3" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1"

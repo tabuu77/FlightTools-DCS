@@ -1,13 +1,15 @@
 <UserControl x:Class="FlightTools.Views.KneeboardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FlightTools.Controls">
     <!-- Styles and brushes come from the main window's resources. -->
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*" MinWidth="300"/>
             <ColumnDefinition Width="12"/>
-            <ColumnDefinition Width="380"/>
+            <ColumnDefinition Width="380" MinWidth="260"/>
         </Grid.ColumnDefinitions>
+        <controls:FtSplitter Grid.Column="1" Key="kneeboard.columns"/>
 
         <Border Grid.Column="0" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="16"
                 Effect="{DynamicResource Glow}" TextElement.Foreground="#000000">

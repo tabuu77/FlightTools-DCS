@@ -16,6 +16,9 @@ Flight Tools is a helper for DCS. It remembers your flights, types waypoints for
 - Open the **Waypoints** tab. If it says the scripts are missing or old, close DCS and press **Install DCS scripts**. Then start DCS again.
 - Some servers hide your aircraft from other programs. The waypoint bar may not work there.
 
+## Can I make the boxes bigger or smaller?
+Yes. Between two boxes there's a small grey bar. Drag it to make one side bigger and the other smaller. Double-click it to put them back. Flight Tools remembers your sizes.
+
 # Logbook
 
 ## What is it?

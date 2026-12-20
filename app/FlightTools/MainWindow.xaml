@@ -492,10 +492,11 @@
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="300" MinWidth="240"/>
                 <ColumnDefinition Width="12"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
+            <controls:FtSplitter Grid.Column="1" Key="logbook.columns"/>
 
             <!-- Live panel -->
             <Border Grid.Column="0" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="14" TextElement.Foreground="#000000" Effect="{StaticResource Glow}">
@@ -529,10 +530,11 @@
             <!-- Sorties -->
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*" MinHeight="120"/>
                     <RowDefinition Height="12"/>
-                    <RowDefinition Height="236"/>
+                    <RowDefinition Height="236" MinHeight="100"/>
                 </Grid.RowDefinitions>
+                <controls:FtSplitter Grid.Row="1" ResizeDirection="Rows" Key="logbook.rows"/>
 
                 <DataGrid Grid.Row="0" x:Name="SortieGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended" KeyDown="SortieGrid_KeyDown"
                           HeadersVisibility="Column" GridLinesVisibility="None" CanUserResizeRows="False" RowHeaderWidth="0"

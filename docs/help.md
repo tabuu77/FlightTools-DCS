@@ -133,6 +133,17 @@ If you fly with a Meta Quest, the **Meta Quest Link / Air Link** box sets the st
 
 Both also use a wider encode and quality sharpening. They take effect the next time you start Link. **Now** shows what's set at the moment. **Restore my Link settings** puts your own settings back exactly. Refresh rate and render resolution are still set in the Meta Horizon Link app.
 
+## VR: Quad Views (sharp centre, lighter edges)
+Quad Views Foveated is a free add-on. It draws the middle of your view sharp and the edges with less detail, so you get more frames. With eye tracking the sharp area follows your eyes; on headsets without it (like Quest 3) it's a fixed box in the middle.
+1. If it isn't installed, press **Get Quad Views** and install it from its download page.
+2. Come back and pick a size: **Wide** (hard to notice), **Balanced** (the add-on's own sizes) or **Fast** (biggest boost).
+3. Start DCS in VR.
+
+The sizes only apply to DCS. **Restore my Quad Views settings** puts your own settings file back exactly.
+
+## VR: Check my VR setup
+Press **Check my VR setup** to look for common things that affect DCS in VR: which OpenXR runtime is set, whether VR is on in DCS, Xbox Game Bar recording, the power plan, and add-ons like Quad Views. A green ✓ is fine, an orange **!** has a tip, a blue **i** is just so you know. It only looks; nothing is changed.
+
 # Cleanup
 
 ## What is it?

@@ -7,6 +7,8 @@
 - VR page: a clear note that presets are used with DCS closed.
 - VR page: new Quest Link / Air Link presets (Cable, Air Link) with an exact Restore.
 - The Cleanup tab now comes before Performance.
+- VR page: Quad Views presets (Wide, Balanced, Fast) for the free Quad Views Foveated add-on, DCS only, with an exact Restore.
+- VR page: new "Check my VR setup" button that spots common VR problems and gives a tip for each. It changes nothing.
 
 ## 17 Dec 2026
 - Kneeboard: the Apache waypoint guide now uses real cockpit screenshots, with orange rings and step numbers on the buttons to press.

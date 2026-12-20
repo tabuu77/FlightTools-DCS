@@ -72,7 +72,7 @@ public partial class PerformanceView : UserControl
         else StopPlay();
         if (TabPc.IsChecked == true && _pcSections == null) ReadPc();
         VrPage.Visibility = TabVr.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (TabVr.IsChecked == true) { RefreshVr(); RefreshLink(); }
+        if (TabVr.IsChecked == true) { RefreshVr(); RefreshLink(); RefreshQv(); }
     }
 
     // ================================================================ VR presets
@@ -130,6 +130,57 @@ public partial class PerformanceView : UserControl
         RefreshLink(FlightTools.Tuning.LinkPresets.Restore());
     }
 
+    private void RefreshQv(string? status = null)
+    {
+        var (installed, enabled) = FlightTools.Tuning.QuadViews.State();
+        var chosen = FlightTools.Tuning.QuadViews.Chosen();
+        QvPresetList.ItemsSource = FlightTools.Tuning.QuadViews.All
+            .Select(p => new VrRow(p.Name, p.Hint, p.Name == chosen ? "on" : "off")).ToList();
+        QvPresetList.IsEnabled = installed;
+        QvDownload.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
+        QvRestore.Visibility = installed || FlightTools.Tuning.QuadViews.HasBackup ? Visibility.Visible : Visibility.Collapsed;
+        QvStatus.Text = status
+            ?? (!installed ? "Not installed on this PC. Press Get Quad Views to download it, then come back here."
+                : !enabled ? "Installed but switched off in its own settings app."
+                : chosen != null ? $"{chosen} is set. Restore puts your own settings back."
+                : "Installed and using its own default sizes.");
+    }
+
+    private void QvPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Content: string name }) return;
+        var preset = FlightTools.Tuning.QuadViews.All.First(p => p.Name == name);
+        RefreshQv(FlightTools.Tuning.QuadViews.Apply(preset));
+    }
+
+    private async void QvRestore_Click(object sender, RoutedEventArgs e)
+    {
+        if (!FlightTools.Tuning.QuadViews.HasBackup) { RefreshQv("Nothing to restore. Flight Tools hasn't changed your Quad Views settings."); return; }
+        if (!await MainWindow.Ask("Put back your Quad Views settings from before the first preset?", "Restore")) return;
+        RefreshQv(FlightTools.Tuning.QuadViews.Restore());
+    }
+
+    private void QvDownload_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo(FlightTools.Tuning.QuadViews.DownloadPage) { UseShellExecute = true }); }
+        catch (Exception) { QvStatus.Text = "Couldn't open the browser. The page is " + FlightTools.Tuning.QuadViews.DownloadPage; }
+    }
+
+    private sealed record CheckLine(string Mark, Brush Color, string Title, string Text);
+
+    private void VrCheck_Click(object sender, RoutedEventArgs e)
+    {
+        var found = FlightTools.Tuning.VrChecker.Run();
+        VrCheckList.ItemsSource = found.Select(f => f.Level switch
+        {
+            FlightTools.Tuning.VrChecker.Level.Good => new CheckLine("✓", new SolidColorBrush(Color.FromRgb(0x1E, 0x6B, 0x3A)), f.Title, f.Text),
+            FlightTools.Tuning.VrChecker.Level.Tip => new CheckLine("!", new SolidColorBrush(Color.FromRgb(0xA8, 0x5A, 0x00)), f.Title, f.Text),
+            _ => new CheckLine("i", new SolidColorBrush(Color.FromRgb(0x2F, 0x5F, 0xA8)), f.Title, f.Text),
+        }).ToList();
+        int tips = found.Count(f => f.Level == FlightTools.Tuning.VrChecker.Level.Tip);
+        VrCheckNote.Text = tips == 0 ? "All good. Nothing to fix." : $"{tips} thing(s) worth a look. Nothing was changed.";
+    }
+
     private void VrPreset_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Content: string name }) return;
@@ -144,7 +195,7 @@ public partial class PerformanceView : UserControl
         RefreshVr(FlightTools.Tuning.VrPresets.Restore());
     }
 
-    private void VrRefresh_Click(object sender, RoutedEventArgs e) { RefreshVr(); RefreshLink(); }
+    private void VrRefresh_Click(object sender, RoutedEventArgs e) { RefreshVr(); RefreshLink(); RefreshQv(); }
 
     // ================================================================ sampling (Live and Recorder)
 

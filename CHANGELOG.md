@@ -4,6 +4,9 @@
 
 ## 20 Dec 2026
 - Performance: new VR page with three DCS VR presets (Smooth, Balanced, Sharp), a view of your current DCS settings, and an exact Restore of your own settings.
+- VR page: a clear note that presets are used with DCS closed.
+- VR page: new Quest Link / Air Link presets (Cable, Air Link) with an exact Restore.
+- The Cleanup tab now comes before Performance.
 
 ## 17 Dec 2026
 - Kneeboard: the Apache waypoint guide now uses real cockpit screenshots, with orange rings and step numbers on the buttons to press.

@@ -115,7 +115,7 @@ It shows what's inside your computer: processor, motherboard, each memory stick,
 Reading those needs a special low-level driver. Great tools like CPU-Z come with one and do it really well, so use them when you want every last detail. Flight Tools keeps things simple and never installs a driver of its own. Instead, **My PC** shows the timings the memory maker rates the stick for, worked out from its part number.
 
 ## VR: one-click DCS settings for your headset
-1. Close DCS.
+1. Close DCS. Presets only work while DCS is closed, never while you're in the game.
 2. Open **Performance**, then **VR**.
 3. Pick a preset: **Smooth** (most frames), **Balanced** (a good start) or **Sharp** (clearest picture, needs a strong graphics card).
 4. Start DCS and fly. Not happy? Close DCS and try another one.
@@ -125,6 +125,13 @@ The right side shows **Your DCS settings now**, read straight from DCS's own set
 Presets only change shadows, clouds, visibility, grass, trees, a few effects and VR pixel density. Textures, anti-aliasing and upscaling stay how you set them.
 
 The first time you pick a preset, Flight Tools saves a copy of your own settings. **Restore my settings** puts that copy back exactly, so nothing is lost.
+
+## VR: Quest Link and Air Link settings
+If you fly with a Meta Quest, the **Meta Quest Link / Air Link** box sets the streaming settings people usually change in the Oculus Debug Tool.
+- **Cable**: for a USB cable. A high, steady bitrate for the sharpest picture.
+- **Air Link**: for Wi-Fi. Meta picks the bitrate so the picture doesn't break up.
+
+Both also use a wider encode and quality sharpening. They take effect the next time you start Link. **Now** shows what's set at the moment. **Restore my Link settings** puts your own settings back exactly. Refresh rate and render resolution are still set in the Meta Horizon Link app.
 
 # Cleanup
 

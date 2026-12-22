@@ -2,6 +2,9 @@
 <!-- Shown on the app's Update notes tab. Newest first. Add a line under the top date for every change that ships;
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
+## 22 Dec 2026
+- Flight Tools is now 0.9 beta, ready for its first public release on ED User Files.
+
 ## 20 Dec 2026
 - Performance: new VR page with three DCS VR presets (Smooth, Balanced, Sharp), a view of your current DCS settings, and an exact Restore of your own settings.
 - VR page: a clear note that presets are used with DCS closed.

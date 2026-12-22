@@ -19,8 +19,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: 'true'
   DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
-  # 0.4.x: the repo was recreated, so the run counter restarted (0.3.x and 0.2.x came before).
-  VERSION: 0.4.${{ github.run_number }}
+  # 0.9.x: the public beta on ED User Files (0.4.x, 0.3.x and 0.2.x came before; the run counter keeps counting).
+  VERSION: 0.9.${{ github.run_number }}
 
 jobs:
   windows:
@@ -152,6 +152,26 @@ jobs:
           openssl dgst -sha256 -verify "$RUNNER_TEMP/pub.pem" -signature out/latest.json.sig out/latest.json
           rm -f "$RUNNER_TEMP/update-key.pem"
 
+      - name: Build the ED User Files zip (installer + readme + SHA-256)
+        if: steps.sign.outputs.skip != 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+          FILE=$(jq -r '.full.file' out/latest.json)
+          SHA=$(jq -r '.full.sha256' out/latest.json)
+          case "$FILE" in FlightTools-Setup-*.exe) ;; *) echo "::error::Unexpected installer name"; exit 1 ;; esac
+          mkdir -p zip
+          scp $OPTS -P "$SSH_PORT" "$SSH_USER@$SSH_HOST:~/dcsflighttools_updates/incoming/$FILE" zip/
+          # The installer must be the exact one in the signed manifest.
+          echo "$SHA  zip/$FILE" | sha256sum -c -
+          sed "s/<version>/$VERSION/g; s/\r\?$/\r/" docs/README-player.txt > zip/README.txt
+          printf '%s  %s\r\n\r\nCheck in PowerShell:  Get-FileHash .\\%s\r\nAlso shown on https://downloads.openhangar.net/dcs-flight-tools/\r\n' "$SHA" "$FILE" "$FILE" > zip/SHA256.txt
+          (cd zip && zip -q -X "../out/FlightTools-$VERSION-beta.zip" "$FILE" README.txt SHA256.txt)
+          ls -l out/
+
       - name: Upload the signature and publish to the beta lane
         if: steps.sign.outputs.skip != 'true'
         env:
@@ -183,7 +203,10 @@ jobs:
             jq -r '[.full, .small] | map(select(. != null)) | .[] | "- \(.file): `\(.sha256)`"' out/latest.json
           } > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
-          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Flight Tools $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          echo >> "$RUNNER_TEMP/notes.md"
+          echo "FlightTools-$VERSION-beta.zip is the package for ED User Files (installer + README + SHA256)." >> "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Flight Tools $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            "out/FlightTools-$VERSION-beta.zip"
 
       - name: Remove keys
         if: always()

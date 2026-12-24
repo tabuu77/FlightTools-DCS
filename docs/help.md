@@ -13,6 +13,7 @@ Flight Tools is a helper for DCS. It remembers your flights, types waypoints for
 3. Look at the little light at the top right of Flight Tools. **Green** means it can see your flight. **Amber** means DCS is off or paused.
 
 ## The light stays amber while I'm flying
+- If the top bar says **DCS scripts not set up**, close DCS, press **Set up** next to it, then start DCS again.
 - Open the **Waypoints** tab. If it says the scripts are missing or old, close DCS and press **Install DCS scripts**. Then start DCS again.
 - Some servers hide your aircraft from other programs. The waypoint bar may not work there.
 

@@ -272,6 +272,9 @@ public partial class MainWindow : Window
             _listener.Error += msg => Dispatcher.BeginInvoke(() => SetStatus("Listener error: " + msg, Red));
             _listener.Start();
             SetStatus($"Waiting for DCS on 127.0.0.1:{UdpListener.Port}", Amber);
+            _listening = true;
+            CheckScripts();
+            Activated += (_, _) => CheckScripts();
         }
         catch (System.Net.Sockets.SocketException ex) when (ex.SocketErrorCode == System.Net.Sockets.SocketError.AddressAlreadyInUse)
         {
@@ -295,6 +298,7 @@ public partial class MainWindow : Window
     private void OnPacket(Packet p)
     {
         _lastPacket = DateTime.Now;
+        ScriptsButton.Visibility = Visibility.Collapsed;
         if (p.K == "tel")
         {
             SetStatus("Live: " + AircraftNames.Friendly(p.Ac ?? "?"), Green);
@@ -555,6 +559,27 @@ public partial class MainWindow : Window
         TotLandings.Text = t.Landings.ToString();
         TotTakeoffGrade.Text = t.TakeoffScore is double ts ? $"{Grades.FromScore(ts)} {ts:0.0}" : "-";
         TotLandingGrade.Text = t.LandingScore is double ls ? $"{Grades.FromScore(ls)} {ls:0.0}" : "-";
+    }
+
+    private bool _listening;
+
+    // Before DCS has sent anything: if DCS is missing our scripts, say so and offer the Set up button, because without
+    // them the Logbook would just wait forever.
+    private void CheckScripts()
+    {
+        if (!_listening || _lastPacket != DateTime.MinValue) { ScriptsButton.Visibility = Visibility.Collapsed; return; }
+        bool missing = Setup.DcsScripts.NeedsSetup();
+        ScriptsButton.Visibility = missing ? Visibility.Visible : Visibility.Collapsed;
+        if (missing) SetStatus("DCS scripts not set up, so flights can't be logged yet", Amber);
+        else if (StatusText.Text.StartsWith("DCS scripts not set up", StringComparison.Ordinal))
+            SetStatus($"Waiting for DCS on 127.0.0.1:{UdpListener.Port}", Amber);
+    }
+
+    private void SetupScripts_Click(object sender, RoutedEventArgs e)
+    {
+        var results = Setup.DcsScripts.Folders().Select(f => Setup.DcsScripts.Install(f.Path)).ToList();
+        CheckScripts();
+        Tell(string.Join(" ", results) + (Setup.DcsScripts.NeedsSetup() ? "" : " Start DCS (or restart it) and your flights will be logged."));
     }
 
     private void SetStatus(string text, Brush dot)

@@ -92,6 +92,16 @@ public static class DcsScripts
         return lineThere && allCurrent ? ScriptState.Installed : ScriptState.Outdated;
     }
 
+    // True when DCS has a Saved Games folder but none of them loads our export script, so no flight data can arrive.
+    public static bool NeedsSetup()
+    {
+        var folders = Folders();
+        if (folders.Count == 0) return false;
+        foreach (var f in folders)
+            if (ExportText(f.Path).Contains(Marker, StringComparison.Ordinal)) return false;
+        return true;
+    }
+
     private static string ExportText(string dir)
     {
         var p = System.IO.Path.Combine(dir, "Scripts", "Export.lua");

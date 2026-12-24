@@ -426,7 +426,9 @@
             <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#FFB000" Margin="0,0,8,0"/>
-                    <TextBlock x:Name="StatusText" Text="Waiting for DCS" Foreground="{StaticResource OnDark}"/>
+                    <TextBlock x:Name="StatusText" Text="Waiting for DCS" Foreground="{StaticResource OnDark}" VerticalAlignment="Center"/>
+                    <Button x:Name="ScriptsButton" Style="{StaticResource NeutralButton}" Content="Set up" Margin="10,0,0,0" Visibility="Collapsed" Click="SetupScripts_Click"
+                            ToolTip="Puts the two small Flight Tools scripts into DCS's Saved Games folder and adds one line to Export.lua (backed up first). DCS needs them to send flight data to the Logbook. Close DCS first."/>
                 </StackPanel>
                 <!-- The logbook key: up = off (nothing recorded), turned right = on -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">

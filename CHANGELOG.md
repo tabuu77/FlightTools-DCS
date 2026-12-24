@@ -2,6 +2,9 @@
 <!-- Shown on the app's Update notes tab. Newest first. Add a line under the top date for every change that ships;
      start a new "## " date heading when the date changes. Keep each line short and plain. -->
 
+## 24 Dec 2026
+- If DCS is missing the Flight Tools scripts, the top bar now says so and shows a Set up button, so the Logbook doesn't just sit on "Waiting for DCS".
+
 ## 22 Dec 2026
 - Flight Tools is now 0.9 beta, ready for its first public release on ED User Files.
 

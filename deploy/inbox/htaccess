@@ -1,0 +1,13 @@
+# Flight Tools private feedback page (put here by deploy/publish-update.sh; don't edit on the server).
+# Locked twice: Cloudflare Access in front, and index.php checks the Access sign-in itself.
+Options -Indexes
+DirectoryIndex index.php
+Require all denied
+<FilesMatch "^(index\.php|inbox\.css)?$">
+  Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Cache-Control "no-store"
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>

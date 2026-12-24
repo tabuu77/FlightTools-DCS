@@ -104,6 +104,14 @@ HTA
     cp -f "$HERE/feedback/htaccess" "$SITE/dcs-flight-tools/feedback/.htaccess"
     printf "<?php return '%s';\n" "$INBOX" > "$SITE/dcs-flight-tools/feedback/config.php"
     chmod 644 "$SITE/dcs-flight-tools/feedback/index.php" "$SITE/dcs-flight-tools/feedback/.htaccess" "$SITE/dcs-flight-tools/feedback/config.php"
+    # The owner's private feedback page. Locked by Cloudflare Access AND by its own check of the Access sign-in; it
+    # stays locked until inbox-access.json (team, audience, allowed email) exists in the inbox folder.
+    mkdir -p "$SITE/dcs-flight-tools/inbox"
+    cp -f "$HERE/inbox/index.php" "$SITE/dcs-flight-tools/inbox/index.php"
+    cp -f "$HERE/inbox/inbox.css" "$SITE/dcs-flight-tools/inbox/inbox.css"
+    cp -f "$HERE/inbox/htaccess" "$SITE/dcs-flight-tools/inbox/.htaccess"
+    printf "<?php return '%s';\n" "$INBOX" > "$SITE/dcs-flight-tools/inbox/config.php"
+    chmod 644 "$SITE/dcs-flight-tools/inbox/index.php" "$SITE/dcs-flight-tools/inbox/inbox.css" "$SITE/dcs-flight-tools/inbox/.htaccess" "$SITE/dcs-flight-tools/inbox/config.php"
     # The download counter: the script is served, the tally is kept outside the website folder.
     STATS="$HOME/dcsflighttools_stats"
     mkdir -p "$STATS" "$SITE/dcs-flight-tools/count"

@@ -24,6 +24,10 @@ and how each one is defended. Review date: 21 Nov 2026.
    control characters stripped), rate-limits by a salted hash of the sender's address (the address itself is not
    stored), caps the inbox at 5 MB, and appends one JSON line to `~/dcsflighttools_feedback/` outside the website
    folder. No mail, shell or database. Messages are read privately by the maintainer and treated as untrusted text.
+   The maintainer reads them on a private page (`deploy/inbox/index.php`) behind Cloudflare Access; the page also
+   verifies the Access sign-in token itself (RS256 signature, issuer, audience, expiry, allowed email), stays locked
+   when not configured, escapes all player text, allows no scripts (strict CSP) and sends no mail: Reply opens the
+   maintainer's own email.
 
    *Check for updates* (next to the app name) updates Flight Tools itself from our own update folder. With *Auto*
    ticked (the default) it also checks by itself 20 seconds after start and every 6 hours, and only lights up the

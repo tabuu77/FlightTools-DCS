@@ -17,7 +17,7 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
-header("Content-Security-Policy: default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'none'; style-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -120,29 +120,28 @@ $token = hash_hmac('sha256', $me . '|inbox|' . gmdate('Y-m-d'), $salt);
 
 function load_state(string $f): array { return is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : []; }
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    // Same-site form posts only, with this page's token.
-    // Browsers may send "Origin: null" under a strict referrer policy, so the browser's own
-    // Sec-Fetch-Site: same-origin is accepted too. The token is always required.
-    $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+// Mark a message (plain same-site links carrying this page's token; forms were silently blocked in some browsers).
+if (isset($_GET['to'])) {
     $host = (string)($_SERVER['HTTP_HOST'] ?? '');
     $site = (string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
-    $sameSite = $origin === 'https://' . $host || (($origin === '' || $origin === 'null') && $site === 'same-origin');
-    if (!$sameSite || !hash_equals($token, (string)($_POST['t'] ?? ''))) locked();
-    $id = (string)($_POST['id'] ?? '');
-    $to = (string)($_POST['to'] ?? '');
+    $ref = (string)($_SERVER['HTTP_REFERER'] ?? '');
+    $sameSite = $site === 'same-origin' || ($site === '' && str_starts_with($ref, 'https://' . $host . '/'));
+    if (!$sameSite || !hash_equals($token, (string)($_GET['t'] ?? ''))) locked();
+    $id = (string)($_GET['id'] ?? '');
+    $to = (string)$_GET['to'];
+    $ok = false;
     if (preg_match('/^[a-f0-9]{12}$/', $id) && in_array($to, ['new', 'replied', 'done'], true)) {
         $lock = fopen($dir . '/.lock', 'c');
         if ($lock !== false && flock($lock, LOCK_EX)) {
             $state = load_state($stateFile);
             if ($to === 'new') unset($state[$id]); else $state[$id] = ['s' => $to, 'at' => time()];
-            file_put_contents($stateFile, json_encode($state));
+            $ok = file_put_contents($stateFile, json_encode($state)) !== false;
             @chmod($stateFile, 0600);
             flock($lock, LOCK_UN);
         }
     }
-    $show = in_array($_POST['show'] ?? '', ['open', 'all', 'done'], true) ? $_POST['show'] : 'open';
-    header('Location: ./?show=' . $show, true, 303);
+    $show = in_array($_GET['show'] ?? '', ['open', 'all', 'done'], true) ? $_GET['show'] : 'open';
+    header('Location: ./?show=' . $show . ($ok ? '' : '&err=1'), true, 303);
     exit;
 }
 
@@ -164,7 +163,7 @@ $tz = new DateTimeZone('America/Denver');
 $out = '<header><h1>Flight Tools feedback</h1><span>Signed in as ' . h($me) . '</span><nav>';
 foreach (['open' => 'To do', 'done' => 'Done', 'all' => 'All'] as $k => $label)
     $out .= '<a href="./?show=' . $k . '"' . ($show === $k ? ' class="on"' : '') . '>' . $label . ' (' . $counts[$k] . ')</a>';
-$out .= '</nav></header><main>';
+$out .= '</nav></header><main>' . (isset($_GET['err']) ? '<p class="empty">Could not save that change on the server.</p>' : '');
 
 $shown = 0;
 foreach ($messages as $m) {
@@ -202,9 +201,7 @@ foreach ($messages as $m) {
     }
     foreach (['replied' => 'Mark replied', 'done' => 'Mark done', 'new' => 'Mark new'] as $to => $label) {
         if ($to === $s) continue;
-        $out .= '<form method="post" action="./"><input type="hidden" name="t" value="' . h($token) . '">'
-            . '<input type="hidden" name="id" value="' . h($id) . '"><input type="hidden" name="to" value="' . $to . '">'
-            . '<input type="hidden" name="show" value="' . h($show) . '"><button class="light" type="submit">' . $label . '</button></form>';
+        $out .= '<a class="btn light" href="./?' . h(http_build_query(['to' => $to, 'id' => $id, 'show' => $show, 't' => $token])) . '">' . $label . '</a>';
     }
     $out .= '</div></div>';
 }

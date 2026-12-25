@@ -16,7 +16,7 @@ header_remove('X-Powered-By');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
-header('Referrer-Policy: no-referrer');
+header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
@@ -122,9 +122,13 @@ function load_state(string $f): array { return is_file($f) ? (json_decode((strin
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     // Same-site form posts only, with this page's token.
+    // Browsers may send "Origin: null" under a strict referrer policy, so the browser's own
+    // Sec-Fetch-Site: same-origin is accepted too. The token is always required.
     $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
     $host = (string)($_SERVER['HTTP_HOST'] ?? '');
-    if ($origin !== 'https://' . $host || !hash_equals($token, (string)($_POST['t'] ?? ''))) locked();
+    $site = (string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
+    $sameSite = $origin === 'https://' . $host || (($origin === '' || $origin === 'null') && $site === 'same-origin');
+    if (!$sameSite || !hash_equals($token, (string)($_POST['t'] ?? ''))) locked();
     $id = (string)($_POST['id'] ?? '');
     $to = (string)($_POST['to'] ?? '');
     if (preg_match('/^[a-f0-9]{12}$/', $id) && in_array($to, ['new', 'replied', 'done'], true)) {
